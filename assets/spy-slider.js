@@ -113,6 +113,9 @@ class SpySlider extends HTMLElement {
     window.addEventListener('resize', this._onResize);
 
     this.layout(true);
+    // A colour switch morphs the section: new cards come in and the loop copies go.
+    // Rebuild then, or the loop hop reads cards that are gone (Noibu, Nov 2026).
+    new MutationObserver(() => this.sync()).observe(this.track, { childList: true });
     this.startAutoplay();
   }
 
@@ -155,6 +158,18 @@ class SpySlider extends HTMLElement {
     }
     this.buildDots();
     this.update();
+  }
+
+  // Someone else changed the cards: take the new ones and start again from the first
+  sync() {
+    const items = this.items();
+    const reals = items.filter((el) => !el.hasAttribute('data-clone'));
+    const same = reals.length === this.reals.length && reals.every((el, i) => el === this.reals[i]);
+    if (same && items.length === (this.looping ? 3 : 1) * reals.length) return;
+    finishGlide(this.track);
+    this.reals = reals;
+    this.looping = false;
+    this.layout(true);
   }
 
   setLoop(on) {
@@ -248,6 +263,8 @@ class SpySlider extends HTMLElement {
     if (!this.looping || isGliding(this.track)) return;
     const n = this.reals.length;
     const items = this.items();
+    // Loop copies missing: nothing to hop to
+    if (items.length !== 3 * n) return;
     const i = this.nearest(items);
     if (i >= n && i < 2 * n) return;
     const shift = items[n].offsetLeft - items[0].offsetLeft;
