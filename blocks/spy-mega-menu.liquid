@@ -26,19 +26,29 @@
         endif
       %}
       <li class="group flex items-stretch [grid-column:var(--spy-nav-col)]" style="--spy-nav-col: {{ forloop.index | times: 2 }};">
-        {% comment %} A "#" link is a label only, like Collections on the source. Hover or focus still opens the panel. {% endcomment %}
+        {% comment %}
+          Hover opens a panel. Keyboard users open it with a toggle instead, so Tab only stops
+          on the top items: a "#" label (like Collections on the source) is its own toggle, and a
+          real link gets a small chevron button that shows on keyboard focus only.
+        {% endcomment %}
         {% if link.url == '#' or link.url == blank %}
           <button
             type="button"
-            class="button-unstyled inline-flex items-center h-full px-[clamp(8px,calc(8px_+_(100vw_-_1200px)_*_8_/_279),16px)] border-b-2 border-transparent group-hover:border-black text-[14px] font-bold uppercase tracking-[0.5px] whitespace-nowrap cursor-default transition-colors duration-200 {% if is_highlight %}text-spy-orange-ui{% else %}text-spy-ink{% endif %}"
+            class="button-unstyled inline-flex items-center h-full px-[clamp(8px,calc(8px_+_(100vw_-_1200px)_*_8_/_279),16px)] border-b-2 border-transparent group-hover:border-black group-data-[open]:border-black text-[14px] font-bold uppercase tracking-[0.5px] whitespace-nowrap cursor-default transition-colors duration-200 {% if is_highlight %}text-spy-orange-ui{% else %}text-spy-ink{% endif %}"
             style="font-family: var(--font-heading--family);"
+            {% if link.links != blank %}
+              data-spy-mega-toggle
+              aria-expanded="false"
+              aria-controls="spy-mega-panel-{{ forloop.index }}"
+            {% endif %}
           >
             {{- link.title -}}
           </button>
         {% else %}
+          {% if link.links != blank %}<span class="relative flex items-stretch">{% endif %}
           <a
             href="{{ link.url }}"
-            class="inline-flex items-center h-full px-[clamp(8px,calc(8px_+_(100vw_-_1200px)_*_8_/_279),16px)] border-b-2 border-transparent group-hover:border-black text-[14px] font-bold uppercase tracking-[0.5px] no-underline whitespace-nowrap transition-colors duration-200 {% if is_highlight %}text-spy-orange-ui{% else %}text-spy-ink{% endif %}"
+            class="inline-flex items-center h-full px-[clamp(8px,calc(8px_+_(100vw_-_1200px)_*_8_/_279),16px)] border-b-2 border-transparent group-hover:border-black group-data-[open]:border-black text-[14px] font-bold uppercase tracking-[0.5px] no-underline whitespace-nowrap transition-colors duration-200 {% if is_highlight %}text-spy-orange-ui{% else %}text-spy-ink{% endif %}"
             style="font-family: var(--font-heading--family);"
             {% if link.current %}
               aria-current="page"
@@ -46,10 +56,27 @@
           >
             {{- link.title -}}
           </a>
+          {% if link.links != blank %}
+            <button
+              type="button"
+              class="button-unstyled absolute top-1/2 left-full -translate-y-1/2 flex items-center justify-center w-2.5 h-2.5 cursor-pointer text-spy-ink opacity-0 pointer-events-none focus-visible:opacity-100 focus-visible:pointer-events-auto"
+              data-spy-mega-toggle
+              aria-expanded="false"
+              aria-controls="spy-mega-panel-{{ forloop.index }}"
+              aria-label="{{ link.title | escape }}"
+            >
+              <span class="block w-2 h-2" aria-hidden="true">{{- 'spy-fa-angle.svg' | inline_asset_content -}}</span>
+            </button>
+            </span>
+          {% endif %}
         {% endif %}
 
         {% if link.links != blank %}
-          <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 absolute left-0 right-0 top-full z-40 bg-white border-t border-spy-border shadow-lg transition-opacity duration-200">
+          <div
+            id="spy-mega-panel-{{ forloop.index }}"
+            class="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-data-[open]:visible group-data-[open]:opacity-100 absolute left-0 right-0 top-full z-40 bg-white border-t border-spy-border shadow-lg transition-opacity duration-200"
+            data-spy-mega-panel
+          >
             <div class="px-4">
               <div class="[display:grid] grid-cols-6 gap-x-6 lg:gap-x-8 pt-6 pb-16">
                 <div class="hidden xl:flex xl:col-span-1 justify-center pt-16">
@@ -225,28 +252,28 @@
   </div>
 
   <script>
-    /* Desktop panels open on hover/focus in CSS; this adds Esc to close and aria-expanded */
+    /* Desktop panels open on hover in CSS. The toggle opens one for the keyboard ([data-open]),
+       and leaving the item or Esc closes it again. */
     document.querySelectorAll('.spy-mega-menu > ul > li').forEach((li) => {
-      const trigger = li.querySelector(':scope > a, :scope > button');
-      const panel = li.querySelector(':scope > div');
-      if (!trigger || !panel) return;
-      const setOpen = (v) => trigger.setAttribute('aria-expanded', String(v));
-      const release = () => panel.style.removeProperty('visibility');
-      setOpen(false);
-      li.addEventListener('mouseenter', () => { release(); setOpen(true); });
-      li.addEventListener('mouseleave', () => { release(); setOpen(li.contains(document.activeElement)); });
-      li.addEventListener('focusin', () => setOpen(panel.style.visibility !== 'hidden'));
+      const toggle = li.querySelector('[data-spy-mega-toggle]');
+      const panel = li.querySelector('[data-spy-mega-panel]');
+      if (!toggle || !panel) return;
+      const setOpen = (open) => {
+        li.toggleAttribute('data-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        if (open) panel.style.removeProperty('visibility');
+      };
+      toggle.addEventListener('click', () => setOpen(!li.hasAttribute('data-open')));
       li.addEventListener('focusout', (e) => {
-        if (li.contains(e.relatedTarget)) return;
-        release();
-        setOpen(li.matches(':hover'));
+        if (!li.contains(e.relatedTarget)) setOpen(false);
       });
+      li.addEventListener('mouseenter', () => panel.style.removeProperty('visibility'));
       li.addEventListener('keydown', (e) => {
-        if (e.key !== 'Escape') return;
-        /* Utilities are !important, so the override has to be too */
-        panel.style.setProperty('visibility', 'hidden', 'important');
+        if (e.key !== 'Escape' || (!li.hasAttribute('data-open') && !li.matches(':hover'))) return;
         setOpen(false);
-        trigger.focus();
+        /* Hide it under the mouse too. Utilities are !important, so the override has to be too */
+        panel.style.setProperty('visibility', 'hidden', 'important');
+        toggle.focus();
       });
     });
 

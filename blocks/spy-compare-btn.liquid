@@ -6,7 +6,7 @@
 >
   <input
     type="checkbox"
-    class="spy-compare-checkbox sr-only"
+    class="spy-compare-checkbox peer sr-only"
     data-spy-compare="{{ p.handle }}"
     data-product-title="{{ p.title | escape }}"
     data-product-url="{{ p.url }}"
@@ -14,7 +14,8 @@
     data-product-image="{% if p.featured_image %}{{ p.featured_image | image_url: width: 200 }}{% endif %}"
     aria-label="Compare {{ p.title | escape }}"
   >
-  <span class="spy-compare-box w-3.5 h-3.5 border border-spy-border flex-shrink-0 flex items-center justify-center transition-colors">
+  {%- comment -%} The real checkbox is hidden, so its keyboard focus ring goes on the drawn box {%- endcomment -%}
+  <span class="spy-compare-box w-3.5 h-3.5 border border-spy-border flex-shrink-0 flex items-center justify-center transition-colors peer-focus-visible:outline peer-focus-visible:outline-1 peer-focus-visible:outline-offset-2">
     <svg class="spy-compare-check hidden w-2.5 h-2.5 text-spy-orange-ui" viewBox="0 0 10 10" fill="none" aria-hidden="true">
       <path d="M1.5 5l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>

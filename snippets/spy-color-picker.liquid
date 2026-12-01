@@ -151,7 +151,7 @@
           href="{{ v.variant.url | default: p.url }}"
           class="{{ cls }}"
           {% if v.selected %}aria-current="true"{% endif %}
-          {% unless v_available %}data-spy-oos aria-describedby="spy-oos-note"{% endunless %}
+          {% unless v_available %}data-spy-oos{% endunless %}
           aria-label="{{ p.title | escape }} – {{ v.name | escape }}{% unless v_available %} ({{ 'products.product.sold_out' | t }}){% endunless %}"
         >
           <img

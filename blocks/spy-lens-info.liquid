@@ -146,15 +146,17 @@
 <div class="my-8" {{ block.shopify_attributes }}>
 
   <div class="flex items-center justify-between gap-3 h-6 mb-3">
-    <span class="text-[16px] leading-6 font-medium text-[color:var(--color-spy-ink)]">Lens information</span>
+    <span id="{{ drawer_id }}-heading" class="text-[16px] leading-6 font-medium text-[color:var(--color-spy-ink)]">Lens information</span>
     {%- liquid
       assign read_more_cls = 'text-[14px] leading-5 font-medium tracking-[0.01em] underline decoration-current underline-offset-2 text-[color:var(--color-spy-text)] hover:text-spy-orange-ui'
     -%}
+    {%- comment -%} "Read more" alone is vague, so the name adds the heading: "Read more Lens information" {%- endcomment -%}
     {%- if use_drawer -%}
       <button
         type="button"
         id="{{ drawer_id }}-trigger"
         class="{{ read_more_cls }} cursor-pointer border-none bg-transparent p-0"
+        aria-labelledby="{{ drawer_id }}-trigger {{ drawer_id }}-heading"
         aria-haspopup="dialog"
         aria-expanded="false"
         aria-controls="{{ drawer_id }}"
@@ -163,7 +165,9 @@
     {%- elsif read_more_url != blank -%}
       <a
         href="{{ read_more_url }}"
+        id="{{ drawer_id }}-more"
         class="{{ read_more_cls }}"
+        aria-labelledby="{{ drawer_id }}-more {{ drawer_id }}-heading"
       >{{ block.settings.read_more_label | default: 'Read more' }}</a>
     {%- endif -%}
   </div>

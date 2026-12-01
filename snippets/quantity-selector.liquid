@@ -11,6 +11,7 @@
   @param {number} [min] - override the minimum quantity (e.g., 0 for quick order list)
   @param {block} [block] - The block object, used for Shopify editor attributes.
   @param {string} [wrapper_class] - Extra class for the wrapper, used to scope block-level CSS variable overrides so surface-level styles (e.g. quick-add modal) can override them.
+  @param {string} [label] - Name for the input, e.g. "Quantity, <cart line title>". Defaults to "Quantity".
 {%- enddoc -%}
 
 {% liquid
@@ -71,7 +72,7 @@
       on:focus="/selectInputValue"
       ref="quantityInput"
       aria-live="polite"
-      aria-label="{{ 'accessibility.quantity' | t }}"
+      aria-label="{% if label != blank %}{{ label | escape }}{% else %}{{ 'accessibility.quantity' | t }}{% endif %}"
       {% if line_index %}
         data-cart-line="{{ line_index | plus: 1 }}"
       {% endif %}

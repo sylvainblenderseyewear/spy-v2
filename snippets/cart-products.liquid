@@ -411,6 +411,9 @@
                       quantity: item.quantity
                     %}
 
+                    {%- comment -%} Name each quantity box after its line, so a screen reader can tell the rows apart {%- endcomment -%}
+                    {%- capture qty_label -%}{{ 'accessibility.quantity' | t }}, {{ item.title }}{%- endcapture -%}
+
                     {%- comment -%} Drawer mirrors the source: quantity is read-only there {%- endcomment -%}
                     {%- if qty_dropdown -%}
                       {%- comment -%}
@@ -431,7 +434,7 @@
                           class="block w-full h-9 m-0 pt-[6.4px] pb-[6.4px] pl-1 pr-2 border border-spy-input-border rounded-none bg-transparent shadow-none appearance-none text-[13px] leading-[18.2px] text-spy-ink text-center [text-align-last:center] cursor-default transition-[background-color,border-color,box-shadow] duration-150 ease-[ease-in-out] focus:border-black focus:outline-none"
                           name="updates[]"
                           data-cart-line="{{ item.index | plus: 1 }}"
-                          aria-label="{{ 'accessibility.quantity' | t }}"
+                          aria-label="{{ qty_label | escape }}"
                           on:change="/onQuantitySelect"
                           {% if can_update_quantity == false %}
                             disabled
@@ -468,7 +471,8 @@
                         line_index: item.index,
                         class: qty_class,
                         wrapper_class: qty_wrapper_class,
-                        can_update_quantity: can_update_quantity
+                        can_update_quantity: can_update_quantity,
+                        label: qty_label
                       %}
                     {%- endif -%}
 
