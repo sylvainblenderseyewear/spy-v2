@@ -145,7 +145,8 @@ export function startViewTransition(callback, types) {
       viewTransition.current = settled;
     }
 
-    if (types) types.forEach((type) => transition.types.add(type));
+    // SPY: Safari 18.0-18.1 run transitions without `types`; the throw left this promise hanging
+    if (types) types.forEach((type) => transition.types?.add(type));
 
     settled.then(() => {
       viewTransition.current = undefined;

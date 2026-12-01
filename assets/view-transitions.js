@@ -25,6 +25,7 @@
 
   window.addEventListener('pageswap', async (event) => {
     const { viewTransition } = /** @type {PageSwapEvent} */ (event);
+    ignoreSkipErrors(viewTransition);
 
     if (shouldSkipViewTransition(viewTransition)) {
       /** @type {ViewTransition | null} */ (viewTransition)?.skipTransition();
@@ -65,6 +66,7 @@
 
   window.addEventListener('pagereveal', async (event) => {
     const { viewTransition } = /** @type {PageRevealEvent} */ (event);
+    ignoreSkipErrors(viewTransition);
 
     if (shouldSkipViewTransition(viewTransition)) {
       /** @type {ViewTransition | null} */ (viewTransition)?.skipTransition();
@@ -77,7 +79,8 @@
       viewTransition.types.clear();
       viewTransition.types.add(customTransitionType);
 
-      await viewTransition.finished;
+      // SPY: a skip must not stop the clean-up below
+      await viewTransition.finished.catch(() => {});
 
       viewTransition.types.clear();
       viewTransition.types.add('page-navigation');
@@ -93,6 +96,18 @@
       viewTransition.types.add('page-navigation');
     }
   });
+
+  /**
+   * SPY: a skipped transition (our tap skip or the browser's own) rejects these promises.
+   * Nobody needs that error, but unhandled it is logged as a page error
+   * (Noibu: 410 Safari sessions in one week, Dec 2026).
+   * @param {ViewTransition | null} viewTransition
+   */
+  function ignoreSkipErrors(viewTransition) {
+    viewTransition?.ready?.catch(() => {});
+    viewTransition?.finished?.catch(() => {});
+    viewTransition?.updateCallbackDone?.catch(() => {});
+  }
 
   /**
    * @param {ViewTransition | null} viewTransition
