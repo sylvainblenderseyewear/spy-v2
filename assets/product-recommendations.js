@@ -51,10 +51,10 @@ class ProductRecommendations extends Component {
   #cachedRecommendations = {};
 
   /**
-   * An abort controller for the active fetch (if there is one)
-   * @type {AbortController | null}
+   * SPY: the newest load. Answers from older loads are dropped when they land.
+   * @type {Promise<unknown> | null}
    */
-  #activeFetch = null;
+  #latestLoad = null;
 
   connectedCallback() {
     super.connectedCallback();
@@ -84,8 +84,15 @@ class ProductRecommendations extends Component {
       return;
     }
 
-    this.#fetchCachedRecommendations(productId, sectionId, intent)
+    // SPY: fast colour taps ask again before the last answer is in. Only the newest answer
+    // counts. We don't abort the old fetch: Noibu logs every abort as an error (Dec 2026).
+    const load = this.#fetchCachedRecommendations(productId, sectionId, intent);
+    this.#latestLoad = load;
+
+    load
       .then((result) => {
+        if (load !== this.#latestLoad) return;
+
         if (!result.success) {
           // The Theme Editor will place a section element element in the DOM whose section_id is not available
           // to the Section Renderer API. In this case, we can safely ignore the error.
@@ -103,6 +110,7 @@ class ProductRecommendations extends Component {
         }
       })
       .catch((e) => {
+        if (load !== this.#latestLoad) return;
         this.#handleError(e);
       });
   }
@@ -122,21 +130,14 @@ class ProductRecommendations extends Component {
       return { success: true, data: cachedResponse };
     }
 
-    this.#activeFetch?.abort();
-    this.#activeFetch = new AbortController();
-
-    try {
-      const response = await fetch(url, { signal: this.#activeFetch.signal });
-      if (!response.ok) {
-        return { success: false, status: response.status };
-      }
-
-      const text = await response.text();
-      this.#cachedRecommendations[url] = text;
-      return { success: true, data: text };
-    } finally {
-      this.#activeFetch = null;
+    const response = await fetch(url);
+    if (!response.ok) {
+      return { success: false, status: response.status };
     }
+
+    const text = await response.text();
+    this.#cachedRecommendations[url] = text;
+    return { success: true, data: text };
   }
 
   /**
