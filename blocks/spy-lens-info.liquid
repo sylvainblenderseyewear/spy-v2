@@ -47,26 +47,32 @@
   # Match the text to a technology entry by name or alias. A new lens type only
   # needs an alias on its entry, no code change.
   assign tech = nil
-  if tech_text != blank
-    assign tech_key = tech_text | downcase | strip
-    for entry in shop.metaobjects.technology.values
-      if tech != nil
-        break
-      endif
-      assign entry_name = entry.name.value | downcase | strip
-      if entry_name == tech_key
-        assign tech = entry
-      endif
-      for alias in entry.aliases.value
-        assign alias_key = alias | downcase | strip
-        if alias_key == tech_key
-          assign tech = entry
+  assign tech_key = tech_text | downcase | strip
+-%}
+{%- comment -%} A plain loop reads only the first 50 entries; paginate lets it read up to 250 {%- endcomment -%}
+{%- if tech_text != blank -%}
+  {%- paginate shop.metaobjects.technology.values by 250 -%}
+    {%- liquid
+      for entry in shop.metaobjects.technology.values
+        if tech != nil
           break
         endif
+        assign entry_name = entry.name.value | downcase | strip
+        if entry_name == tech_key
+          assign tech = entry
+        endif
+        for alias in entry.aliases.value
+          assign alias_key = alias | downcase | strip
+          if alias_key == tech_key
+            assign tech = entry
+            break
+          endif
+        endfor
       endfor
-    endfor
-  endif
-
+    -%}
+  {%- endpaginate -%}
+{%- endif -%}
+{%- liquid
   # No lens data means no panel, like the old site (e.g. Crosspoint). The product's
   # technology list is not a lens type, so it no longer opens the panel on its own.
 
