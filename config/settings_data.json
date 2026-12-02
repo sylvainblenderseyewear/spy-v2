@@ -195,7 +195,7 @@
       },
       "6159598353363395418": {
         "type": "shopify://apps/google-youtube/blocks/store_widget/14ec7bd0-ac77-49a9-9417-90752398bdff",
-        "disabled": false,
+        "disabled": true,
         "settings": {
           "widget_position": "LEFT_BOTTOM",
           "side_margin": 36,
@@ -206,6 +206,11 @@
       },
       "10837457020649725524": {
         "type": "shopify://apps/noibupixel/blocks/noibu-core/01a0abe7-a6bf-7b1c-ac89-69dee68e16b6",
+        "disabled": false,
+        "settings": {}
+      },
+      "4890590437469424855": {
+        "type": "shopify://apps/avantlink-affiliate-marketing/blocks/avantlink-cart/01a1f07b-749f-7de0-b065-9df006c06f42",
         "disabled": false,
         "settings": {}
       }

@@ -95,8 +95,8 @@
           "type": "_announcement",
           "settings": {
             "icon": "🔥",
-            "label": "Check out the sale section",
-            "url": "/collections/sale"
+            "label": "FREE HAT ON ORDERS OF $150 OR MORE.",
+            "url": ""
           },
           "blocks": {}
         }

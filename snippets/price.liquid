@@ -19,6 +19,12 @@
     assign show_compare_price = true
   endif
 
+  # Percent off chip on the product page, from compare-at vs price
+  assign percent_off = 0
+  if show_compare_price and template.name == 'product' and product.handle == product_resource.handle
+    assign percent_off = compare_at_price | minus: price | times: 100.0 | divided_by: compare_at_price | round
+  endif
+
   if product_resource == blank
     assign price = 1999
   endif
@@ -124,6 +130,13 @@
           <span class="price-item--sale price">{{ price | default: '&nbsp;' }}</span>
         </span>
       {% endif %}
+      {%- if percent_off > 0 -%}
+        <span class="price-item__group">
+          <span class="spy-badge-pill border border-spy-orange-ui text-spy-orange-ui ml-2 align-middle">
+            {{- 'content.price_percent_off' | t: percent: percent_off -}}
+          </span>
+        </span>
+      {%- endif -%}
     </div>
   {% endif %}
   {%- if selected_variant.unit_price and show_unit_price %}

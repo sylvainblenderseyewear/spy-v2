@@ -881,7 +881,7 @@
               "type": "spy-footer-link",
               "settings": {
                 "label": "Store Locator",
-                "link": "https://stores.spyoptic.com",
+                "link": "shopify://pages/store-locator",
                 "show": true
               },
               "blocks": {}

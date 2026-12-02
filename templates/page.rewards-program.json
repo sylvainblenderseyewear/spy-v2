@@ -205,7 +205,7 @@
               "name": "t:names.button",
               "settings": {
                 "label": "JOIN NOW",
-                "link": "shopify://collections/all",
+                "link": "https://shopify.com/99668721971/account?locale=en&region_country=US&buyer_flags=eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzcHlvcHRpYy1jb20ubXlzaG9waWZ5LmNvbSIsImZsYWdzIjpbXSwiZXhwIjoxNzk2MDYzODg5LCJuYmYiOjE3OTU0NTkwODl9.Ib7cAwlHH1UIXQXNXYHBoiWTODdgtekCosc9aCanv-I&consent=a1m1p1s1&consent_id=87bb7273-ea9c-4288-b064-a4fe9c9f0019",
                 "open_in_new_tab": false,
                 "style_class": "button-custom",
                 "custom_button_background": "{{ settings.color_palette.color3 }}",
@@ -226,7 +226,7 @@
               "name": "t:names.button",
               "settings": {
                 "label": "LOGIN",
-                "link": "shopify://collections/all",
+                "link": "https://www.spyoptic.com/customer_authentication/redirect?locale=en&region_country=US",
                 "open_in_new_tab": false,
                 "style_class": "button-custom",
                 "custom_button_background": "{{ settings.color_palette.color3 }}",
@@ -893,7 +893,9 @@
                 "link_color": "{{ settings.color_palette.foreground }}",
                 "note_size": 13,
                 "note_size_mobile": 11,
-                "note_gap": 14
+                "note_gap": 14,
+                "stretch_last": true,
+                "mobile_scale": 75
               },
               "blocks": {
                 "reward_join": {
