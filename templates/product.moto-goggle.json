@@ -418,9 +418,6 @@
                 "max_quantity": 10
               },
               "blocks": {
-                "quantity": {
-                  "settings": {}
-                },
                 "add-to-cart": {
                   "type": "add-to-cart",
                   "static": true,
@@ -431,8 +428,7 @@
                     "custom_button_border": "{{ settings.color_palette.color3 }}"
                   },
                   "blocks": {}
-                },
-                "accelerated-checkout": {}
+                }
               },
               "block_order": []
             },
