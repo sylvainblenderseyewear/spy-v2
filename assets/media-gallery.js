@@ -79,7 +79,8 @@ export class MediaGallery extends Component {
    * @param {number} index - The index of the media to preload.
    */
   preloadImage(index) {
-    const zoomDialogMedia = this.refs.zoomDialogComponent?.refs.media[index];
+    // SPY: an early hover or tap can come before the zoom dialog is set up (Noibu #387)
+    const zoomDialogMedia = this.refs.zoomDialogComponent?.refs?.media?.[index];
     if (!zoomDialogMedia) return;
 
     this.refs.zoomDialogComponent?.loadHighResolutionImage(zoomDialogMedia);
