@@ -892,6 +892,9 @@ class ProductFormComponent extends Component {
 
       // Fetch and update cart quantity for the new variant
       this.#refreshCart().then((cart) => this.#updateCartQuantity(cart));
+    } catch (error) {
+      // SPY: a quick second pick aborts this one's fetch. That is not an error (Noibu #129).
+      if (/** @type {Error} */ (error)?.name !== 'AbortError') throw error;
     } finally {
       // Only clear the flag if no newer variant selection has started
       if (generation === this.#variantChangeGeneration) {
