@@ -202,6 +202,8 @@ class FacetsFormComponent extends Component {
     const query = this.#getSearchQuery();
 
     const deferredPromise = SearchUpdateEvent.createPromise();
+    // SPY: often nobody listens to this promise, so a cut-off render must not end up unhandled (Noibu #68)
+    deferredPromise.promise.catch(() => {});
     const productFilters = SearchUpdateEvent.parseProductFilters();
 
     this.dispatchEvent(
@@ -259,6 +261,8 @@ class FacetsFormComponent extends Component {
     };
 
     const deferredPromise = CollectionUpdateEvent.createPromise();
+    // SPY: often nobody listens to this promise, so a cut-off render must not end up unhandled (Noibu #68)
+    deferredPromise.promise.catch(() => {});
     const productFilters = CollectionUpdateEvent.parseProductFilters();
 
     this.dispatchEvent(
@@ -360,7 +364,8 @@ class FacetInputsComponent extends Component {
 
     if (inputElement.checked) url.searchParams.delete(inputElement.name, inputElement.value);
 
-    sectionRenderer.getSectionHTML(this.sectionId, true, url);
+    // SPY: a prefetch cut off by a page leave is fine, so don't leave it unhandled (Noibu #68)
+    sectionRenderer.getSectionHTML(this.sectionId, true, url).catch(() => {});
   }
 
   /**
