@@ -325,10 +325,10 @@ export class CartItemsComponent extends createViewEventElement(Component) {
    * @param {string} parsedResponseText.errors - The errors.
    */
   #handleCartError = (line, parsedResponseText) => {
-    const quantitySelector = this.refs.quantitySelectors[line - 1];
+    // SPY: the drawer shows the quantity as plain text, so there may be no input to roll
+    // back, and a removed row can be gone already. Don't throw: still send the error (Noibu #378)
+    const quantitySelector = this.refs.quantitySelectors?.[line - 1];
     const quantityInput = quantitySelector?.querySelector('input, select');
-
-    if (!quantityInput) throw new Error('Quantity input not found');
 
     if (quantityInput instanceof HTMLSelectElement) {
       // Roll the picker back to the option the page rendered with
@@ -341,11 +341,10 @@ export class CartItemsComponent extends createViewEventElement(Component) {
     const cartItemError = this.refs[`cartItemError-${line}`];
     const cartItemErrorContainer = this.refs[`cartItemErrorContainer-${line}`];
 
-    if (!(cartItemError instanceof HTMLElement)) throw new Error('Cart item error not found');
-    if (!(cartItemErrorContainer instanceof HTMLElement)) throw new Error('Cart item error container not found');
-
-    cartItemError.textContent = parsedResponseText.errors;
-    cartItemErrorContainer.classList.remove('hidden');
+    if (cartItemError instanceof HTMLElement && cartItemErrorContainer instanceof HTMLElement) {
+      cartItemError.textContent = parsedResponseText.errors;
+      cartItemErrorContainer.classList.remove('hidden');
+    }
 
     this.dispatchEvent(
       new CartErrorEvent({
