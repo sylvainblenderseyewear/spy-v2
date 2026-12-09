@@ -287,7 +287,10 @@ class ProductFormComponent extends Component {
         if (detail?.items) {
           this.#updateCartQuantity(/** @type {Cart} */ ({ items: detail.items }));
         } else {
-          this.#refreshCart().then((cart) => this.#updateCartQuantity(cart));
+          // SPY: a cart read cut off by a page leave only skips this sync (Noibu #68)
+          this.#refreshCart()
+            .then((cart) => this.#updateCartQuantity(cart))
+            .catch(() => {});
         }
       })
       .catch((error) => {
@@ -754,7 +757,9 @@ class ProductFormComponent extends Component {
     this.#variantChangeInProgress = true;
 
     try {
-      const { detail } = await event.promise;
+      // SPY: the picker already logs a failed or aborted fetch. Throwing it again here
+      // only made an unhandled error (Noibu #68, #129), so a failed pick just stops.
+      const { detail } = await event.promise.catch(() => ({ detail: null }));
       if (!detail?.html) return;
 
       const { html, newProduct, productId, resource } = detail;
@@ -891,10 +896,9 @@ class ProductFormComponent extends Component {
       if (!hasB2BFeatures) return;
 
       // Fetch and update cart quantity for the new variant
-      this.#refreshCart().then((cart) => this.#updateCartQuantity(cart));
-    } catch (error) {
-      // SPY: a quick second pick aborts this one's fetch. That is not an error (Noibu #129).
-      if (/** @type {Error} */ (error)?.name !== 'AbortError') throw error;
+      this.#refreshCart()
+        .then((cart) => this.#updateCartQuantity(cart))
+        .catch(() => {});
     } finally {
       // Only clear the flag if no newer variant selection has started
       if (generation === this.#variantChangeGeneration) {
