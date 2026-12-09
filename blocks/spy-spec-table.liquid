@@ -39,6 +39,19 @@
     assign tech_text = s.lens_technology.value
   endif
 
+  # "Polarized: No" only means something next to a lens. Helmets carry the flag too,
+  # so without lens data the row shows only when it is a yes
+  assign has_lens = false
+  if lens_name_val != blank or lens_cat_val != blank or vlt_val != blank or base_tint_val != blank or s.lens_material.value != blank or s.mirror_tint.value != blank or s.lens_shape.value != blank
+    assign has_lens = true
+  endif
+  assign show_polarized = false
+  if s.polarized.value == true
+    assign show_polarized = true
+  elsif has_lens and s.polarized.value != nil
+    assign show_polarized = true
+  endif
+
   # Determine whether goggle / helmet sections should render
   assign show_goggle = false
   if g.base.value != blank or g.fit_system.value != blank or g.ventilation.value != blank
@@ -118,7 +131,7 @@
       {%- if s.mirror_tint.value != blank -%}
         <tr><th scope="row">Mirror Tint</th><td>{{ s.mirror_tint.value }}</td></tr>
       {%- endif -%}
-      {%- if s.polarized.value != nil -%}
+      {%- if show_polarized -%}
         <tr>
           <th scope="row">Polarized</th>
           <td>{%- if s.polarized.value -%}Yes{%- else -%}No{%- endif -%}</td>
