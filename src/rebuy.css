@@ -726,6 +726,13 @@
   color: var(--color-spy-muted) !important;
 }
 
+/* Rebuy still draws −/+ on a gift-widget gift (the free hat), but the widget
+   adds the gift back, so those taps do nothing (Noibu #75, #194) */
+#rebuy-cart:has(.spy-mc) .property-value-rebuy-gift-with-purchase .rebuy-cart__flyout-item-quantity-widget,
+#rebuy-cart:has(.spy-mc) .property-value-rebuy-selectable-gift-with-purchase .rebuy-cart__flyout-item-quantity-widget {
+  display: none !important;
+}
+
 /* Widgets. The two cross-sells are told apart by their Rebuy layout, not by
    widget id: "line" is the accessory bundle, "grid" is You Might Also Like. */
 #rebuy-cart:has(.spy-mc) [data-rebuy-component='cross-sell-widget'] {
