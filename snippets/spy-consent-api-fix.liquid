@@ -1,0 +1,52 @@
+{%- comment -%}
+  Shopify keeps the first consent-tracking-api version a page asks for and refuses any other.
+  The theme, Pandectes, impact.com, Rebuy and Clarity's agent ask for 0.1; Clarity and Klaviyo ask
+  for 1.0. So Clarity logged an error on every page and never read a cookie choice saved earlier.
+  On a version-only clash this asks again for the version in use. Render it right after
+  content_for_header, before any app asks. Remove it once Clarity asks for 0.1 again.
+{%- endcomment -%}
+<script>
+  (() => {
+    const shopify = window.Shopify;
+    if (typeof shopify?.loadFeatures !== 'function') return;
+
+    // "consent-tracking-api@1.0 has already been loaded at version 0.1" -> "0.1"
+    const versionInUse = (errors) => {
+      const list = [].concat(errors || []);
+      const found = list.map(
+        (e) => /^consent-tracking-api@\S+ has already been loaded at version (\S+)$/.exec(String(e?.message ?? e))?.[1]
+      );
+      return list.length > 0 && found.every((v) => v && v === found[0]) ? found[0] : null;
+    };
+
+    // A Proxy, not a new function: Shopify's early stub keeps its queued calls on `.q`
+    const wrap = (load) =>
+      new Proxy(load, {
+        apply(target, self, [features, callback, ...rest]) {
+          const consentOnly =
+            Array.isArray(features) && features.length === 1 && features[0]?.name === 'consent-tracking-api';
+          if (!consentOnly || typeof callback !== 'function') return Reflect.apply(target, self, [features, callback, ...rest]);
+          const retry = (errors) => {
+            const version = errors && versionInUse(errors);
+            if (!version || version === features[0].version) return callback(errors);
+            // Ask from a new task: a call made while Shopify replays its early queue is never answered
+            setTimeout(() => shopify.loadFeatures([{ name: 'consent-tracking-api', version }], callback));
+          };
+          return Reflect.apply(target, self, [features, retry, ...rest]);
+        },
+      });
+
+    try {
+      let current = wrap(shopify.loadFeatures);
+      Object.defineProperty(shopify, 'loadFeatures', {
+        configurable: true,
+        enumerable: true,
+        get: () => current,
+        // Shopify swaps the stub for the real loader once the page is ready
+        set: (load) => {
+          current = typeof load === 'function' ? wrap(load) : load;
+        },
+      });
+    } catch {}
+  })();
+</script>

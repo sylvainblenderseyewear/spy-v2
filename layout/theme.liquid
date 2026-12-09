@@ -69,6 +69,7 @@
     {% endif %}
 
     {{ content_for_header }}
+    {%- render 'spy-consent-api-fix' -%}
     {%- comment -%}
       Ahrefs Analytics. It is not in the Pandectes rules, so it used to run before any
       cookie choice. Now it loads only after a clear "yes" to analytics.
