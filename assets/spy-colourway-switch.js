@@ -4,6 +4,7 @@
 // one Section Rendering request, Horizon's own morph per section, and the address bar
 // moved with replaceState so Back still leaves the product.
 import { morphSection } from '@theme/section-renderer';
+import { finishGlide } from '@theme/spy-slider';
 
 const LINK = '[data-spy-colourway]';
 const FRESH_MS = 60_000;
@@ -101,6 +102,52 @@ function syncRadios(id, html) {
   });
 }
 
+// The morph keeps the old photo slideshow, so it would stay on the photo picked before
+// while the new thumbnails mark the first one
+const GALLERY = 'main media-gallery slideshow-component';
+
+/** @typedef {HTMLElement & { refs?: { slides?: HTMLElement[], scroller?: HTMLElement }, current?: number, initialSlideIndex?: number, select?: Function }} PhotoSlideshow */
+
+// How the photos stood before the swap
+function galleryBefore() {
+  const slideshow = /** @type {PhotoSlideshow | null} */ (document.querySelector(GALLERY));
+  return {
+    slideshow,
+    // With one photo Horizon builds no scroller, so new thumbnails would stay dead
+    single: (slideshow?.refs?.slides?.length ?? 0) <= 1,
+    // A far thumbnail jump parks the photo in a bare slide until it lands
+    parked: !!slideshow?.querySelector('slideshow-slides > slideshow-slide:not([ref])'),
+  };
+}
+
+/**
+ * Open the new colour on its first photo, like a fresh page
+ * @param {ReturnType<typeof galleryBefore>} before
+ * @param {Record<string, string>} sections
+ */
+function resetGallery(before, sections) {
+  const slideshow = /** @type {PhotoSlideshow | null} */ (document.querySelector(GALLERY));
+  // A slideshow the morph built new starts on photo 1 by itself
+  if (!slideshow || slideshow !== before.slideshow) return;
+
+  const start = slideshow.initialSlideIndex ?? 0;
+  const count = slideshow.refs?.slides?.length ?? 0;
+  if (!before.parked && !(before.single && count > 1)) {
+    // Land a photo that is still sliding, then jump to the first one. With no animation
+    // select runs straight through, so `current` tells us if it worked
+    const { scroller } = slideshow.refs ?? {};
+    if (scroller) finishGlide(scroller);
+    slideshow.select?.(start, undefined, { animate: false });
+    if (slideshow.current === start) return;
+  }
+
+  // Otherwise swap in the served gallery, as Horizon's own size pick does (media-gallery.js)
+  const gallery = slideshow.closest('media-gallery');
+  const id = gallery?.closest('.shopify-section')?.id.replace(/^shopify-section-/, '') ?? '';
+  const fresh = sections[id] && new DOMParser().parseFromString(sections[id], 'text/html').querySelector('media-gallery');
+  if (gallery && fresh) gallery.replaceWith(fresh);
+}
+
 let liveRegion;
 function announce(text) {
   if (!liveRegion) {
@@ -150,10 +197,12 @@ async function switchTo(link) {
     // A sibling on another template has other section ids: load it the normal way
     if (!ids.length || ids.some((id) => !sections[id])) throw new Error('section missing');
 
+    const before = galleryBefore();
     for (const id of ids) {
       await morphSection(id, sections[id]);
       syncRadios(id, sections[id]);
     }
+    resetGallery(before, sections);
 
     history.replaceState(history.state, '', target + url.hash);
     if (shownTitle && toTitle) document.title = document.title.replace(shownTitle, toTitle);
