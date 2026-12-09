@@ -71,7 +71,16 @@ export class MediaGallery extends Component {
    * @param {PointerEvent} event - The pointer event.
    */
   zoom(index, event) {
-    this.refs.zoomDialogComponent?.open(index, event);
+    const zoomDialog = this.refs.zoomDialogComponent;
+    if (!zoomDialog) return;
+
+    // SPY: a quick tap can come before the zoom dialog script runs. Open it once it is ready (Noibu #386)
+    if (!customElements.get('zoom-dialog')) {
+      customElements.whenDefined('zoom-dialog').then(() => zoomDialog.open(index, event));
+      return;
+    }
+
+    zoomDialog.open(index, event);
   }
 
   /**
