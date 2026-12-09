@@ -60,15 +60,27 @@ const targetOf = (link) => {
   return url.pathname + url.search;
 };
 
+// The PDP's own colour row (the quick view keeps its own)
+const rowLinks = () => /** @type {HTMLAnchorElement[]} */ ([...document.querySelectorAll(`main .spy-swatches ${LINK}`)]);
+
 // The colourway the page really shows. The swatch outline moves on click, before the swap
 // lands, so it can't tell which title is in the tab after two quick picks. A $0 row has
 // no swatch of its own, so any swatch of this page's frame gives the title then.
 const pageSwatch = () =>
   document.querySelector(`main .spy-swatches ${LINK}[aria-current="true"]`) ||
-  [...document.querySelectorAll(`main .spy-swatches ${LINK}`)].find(
+  rowLinks().find(
     (link) => new URL(link.getAttribute('href') || '', window.location.href).pathname === window.location.pathname
   );
 let shownTitle = pageSwatch()?.getAttribute('data-product-title') || '';
+
+// Outline the pick straight away; the morph brings the same state from the server
+/** @param {HTMLAnchorElement} link */
+function showPick(link) {
+  const picker = link.closest('.spy-swatches');
+  picker?.querySelector('[aria-current="true"]')?.removeAttribute('aria-current');
+  link.setAttribute('aria-current', 'true');
+  picker?.setAttribute('aria-busy', 'true');
+}
 
 // Horizon's own size pick fetches its page too. If that answer came in after a swatch
 // switch it would put the old colourway back, so a switch lets it land first.
@@ -171,26 +183,31 @@ function announceProductView() {
 /** @param {HTMLAnchorElement} link */
 async function switchTo(link) {
   const url = new URL(link.href, window.location.href);
-  const target = targetOf(link);
+  let target = targetOf(link);
   const ticket = ++latest;
-  const picker = link.closest('.spy-swatches');
-  const current = picker?.querySelector('[aria-current="true"]');
+  const index = rowLinks().indexOf(link);
   const toTitle = link.getAttribute('data-product-title') || '';
   const label = (link.getAttribute('aria-label') || toTitle).trim();
-  const hadFocus = !!picker?.contains(document.activeElement);
+  const hadFocus = !!link.closest('.spy-swatches')?.contains(document.activeElement);
 
-  // Show the pick straight away; the morph brings the same state from the server
-  current?.removeAttribute('aria-current');
-  link.setAttribute('aria-current', 'true');
-  picker?.setAttribute('aria-busy', 'true');
+  showPick(link);
 
   try {
-    const sections = await load(target);
+    let sections = await load(target);
     if (ticket !== latest) return;
     if (horizonPick) {
       await Promise.race([horizonPick, new Promise((resolve) => setTimeout(resolve, 4000))]);
       // Its listeners update price, gallery and form on the same promise; let them finish
       await new Promise((resolve) => requestAnimationFrame(resolve));
+      if (ticket !== latest) return;
+    }
+    // A size pick that lands after the tap redraws the row, with links for the new size.
+    // Take the pick's new link, or the colour would open on the size picked before
+    const fresh = rowLinks()[index];
+    if (fresh && new URL(fresh.href).pathname === url.pathname && targetOf(fresh) !== target) {
+      target = targetOf(fresh);
+      showPick(fresh);
+      sections = await load(target);
       if (ticket !== latest) return;
     }
     const ids = Object.keys(sections);
@@ -216,7 +233,7 @@ async function switchTo(link) {
     if (label) announce(label);
     if (hadFocus) /** @type {HTMLElement | null} */ (document.querySelector(`main .spy-swatches ${LINK}[aria-current="true"]`))?.focus();
   } catch (error) {
-    if (ticket === latest) window.location.assign(url.href);
+    if (ticket === latest) window.location.assign(target + url.hash);
   } finally {
     if (ticket === latest) document.querySelectorAll('main .spy-swatches[aria-busy]').forEach((el) => el.removeAttribute('aria-busy'));
   }
