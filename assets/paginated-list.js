@@ -68,7 +68,8 @@ export default class PaginatedList extends Component {
       });
     }
 
-    this.#backfillPreviousPages();
+    // SPY: a failed backfill just shows this page alone, so don't throw
+    this.#backfillPreviousPages().catch(() => {});
     this.#fetchPage('next');
     // The backfill covers every earlier page, so skip the prefetch that would
     // otherwise request the page right before this one a second time.
@@ -170,8 +171,14 @@ export default class PaginatedList extends Component {
       return;
     }
 
-    await this.#fetchSpecificPage(page.page, page.url);
-    resolvePromise();
+    try {
+      await this.#fetchSpecificPage(page.page, page.url);
+    } catch {
+      // SPY: a failed fetch (weak signal, page leave) must not leave the
+      // "More results" tap waiting forever. The next tap tries again (Noibu #68, #357).
+    } finally {
+      resolvePromise();
+    }
   }
 
   /**
