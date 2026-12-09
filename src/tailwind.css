@@ -1332,12 +1332,14 @@ header-component .menu-list__link[href*="/blogs/journal"] {
 
 /* Hover zoom (assets/spy-hover-zoom.js). The source runs a jQuery zoom clone —
    `img.zoomImg { cursor: crosshair }` with no transition — so the magnification
-   snaps in and follows the pointer 1:1. No transition here either. */
+   snaps in and follows the pointer 1:1. No transition here either.
+   data-hover-zoom = the gallery's "Hover zoom" setting is on. Not in Horizon's
+   full-screen viewer: it keeps its own zoom-out cursor and drag zoom. */
 @media (hover: hover) and (min-width: 750px) {
-  [data-testid="product-information"] .product-media:has(img.product-media__image) {
+  [data-testid="product-information"] media-gallery[data-hover-zoom] .product-media:not(.dialog-zoomed-gallery *):has(img.product-media__image) {
     cursor: crosshair;
   }
-  [data-testid="product-information"] .product-media img.product-media__image {
+  [data-testid="product-information"] media-gallery[data-hover-zoom] .product-media:not(.dialog-zoomed-gallery *) img.product-media__image {
     transition: none;
     will-change: transform;
   }
@@ -1386,6 +1388,18 @@ header-component .menu-list__link[href*="/blogs/journal"] {
 [data-testid="product-information"] slideshow-arrows .slideshow-control svg {
   width: 1.25rem !important;
   height: 1.25rem !important;
+}
+/* "Large arrows" / "Large chevrons" in the gallery settings: the same circle, 1.4x.
+   Two classes to beat the [data-spy-glide] arrow rule further down. */
+[data-testid="product-information"] slideshow-arrows .slideshow-control.slideshow-control--large {
+  width: 3.5rem !important;
+  min-width: 3.5rem !important;
+  height: 3.5rem !important;
+  min-height: 3.5rem !important;
+}
+[data-testid="product-information"] slideshow-arrows .slideshow-control.slideshow-control--large :is(.svg-wrapper, svg) {
+  width: 1.75rem !important;
+  height: 1.75rem !important;
 }
 
 /* ── Info-column rhythm ───────────────────────────────────────────────────
@@ -1556,12 +1570,19 @@ header-component .menu-list__link[href*="/blogs/journal"] {
   height: auto !important;
   /* Source: `.slick-paging-btn { border: 2px solid transparent; border-radius: .125rem }`
      over `.slick-paging-image-container { padding: .5rem }` — 2 + 8 = the 10px
-     inset that leaves a 65px image in an 85px cell. */
-  padding: 0.5rem !important;
+     inset that leaves a 65px image in an 85px cell. The inset follows the "Desktop
+     width" setting too (--spy-thumb-scale), so a small rail keeps a visible photo. */
+  padding: calc(0.5rem * var(--spy-thumb-scale, 1)) !important;
   border: 2px solid transparent !important;
-  /* !important like its siblings: .button-unstyled resets all four radius longhands */
-  border-radius: 0.125rem !important;
+  /* !important like its siblings: .button-unstyled resets all four radius longhands.
+     The gallery's thumbnail "Corner radius" sets the var; the product templates use 2px. */
+  border-radius: var(--thumbnail-radius, 0.125rem) !important;
   background: #fff;
+}
+/* Photo in the cell: the cell radius minus the inset (padding + 2px border), so a
+   2px cell keeps a square photo and big radii stay even. Horizon gives both the same. */
+[data-testid="product-information"] .slideshow-controls__thumbnail img {
+  border-radius: max(0px, calc(var(--thumbnail-radius, 0.125rem) - 0.5rem * var(--spy-thumb-scale, 1) - 2px)) !important;
 }
 /* Active colour is the source's --custom-color-interactive-primary: #242424.
    Horizon also marks the active thumb with a 1px slate outline at 1px offset, which
@@ -2580,17 +2601,29 @@ product-recommendations :is(.section-resource-list, .block-resource-list) .produ
    The stage is placed by name because the children are auto-placed — normally Horizon's
    `order: -1` on the rail is what pushes the stage into the wide cell, and with no rail
    there is nothing to reorder.
+
+   Only for a side rail: .spy-rail-left / .spy-rail-right come from the gallery settings
+   (carousel + thumbnails + left/right, product-media-gallery-content). Bottom thumbnails,
+   dots and counter keep Horizon's own layout under a full-width stage.
    ──────────────────────────────────────────────────────────────────── */
 @media screen and (min-width: 750px) {
-  [data-testid='product-information'] media-gallery slideshow-component {
+  /* !important because Horizon's own rule carries two :has() pseudo-classes and
+     out-specifies this one whenever a rail is present — without it the track stays
+     `auto` with a rail and 85px without, which is the very drift being fixed. */
+  [data-testid='product-information'] media-gallery.spy-rail-left slideshow-component {
     display: grid;
-    /* !important because Horizon's own rule carries two :has() pseudo-classes and
-       out-specifies this one whenever a rail is present — without it the track stays
-       `auto` with a rail and 85px without, which is the very drift being fixed. */
     grid-template:
       'controls container' auto
       'controls arrows' min-content
       / var(--thumbnail-width, 85px) minmax(0, 1fr) !important;
+  }
+
+  [data-testid='product-information'] media-gallery.spy-rail-right slideshow-component {
+    display: grid;
+    grid-template:
+      'container controls' auto
+      'arrows controls' min-content
+      / minmax(0, 1fr) var(--thumbnail-width, 85px) !important;
   }
 
   [data-testid='product-information'] media-gallery slideshow-component > slideshow-container {
@@ -2600,30 +2633,58 @@ product-recommendations :is(.section-resource-list, .block-resource-list) .produ
 
 /* The source rail is a Bootstrap column of the gallery, so it scales with it: a
    quarter (col-3) at 992–1199, a twelfth (col-xl-1) from 1200. 85px was only its
-   1920 size. Cells fill the column; Horizon would cap them at 7vw. */
+   1920 size. Cells fill the column; Horizon would cap them at 7vw.
+   --spy-thumb-scale = the "Desktop width" setting / 85, so 85 keeps the source size. */
 @media screen and (min-width: 992px) {
-  [data-testid='product-information'] media-gallery slideshow-component {
+  [data-testid='product-information'] media-gallery.spy-rail-left slideshow-component {
     grid-template:
       'controls container' auto
       'controls arrows' min-content
-      / 25% minmax(0, 1fr) !important;
+      / calc(25% * var(--spy-thumb-scale, 1)) minmax(0, 1fr) !important;
   }
 
-  [data-testid='product-information'] .slideshow-controls__thumbnails {
+  [data-testid='product-information'] media-gallery.spy-rail-right slideshow-component {
+    grid-template:
+      'container controls' auto
+      'arrows controls' min-content
+      / minmax(0, 1fr) calc(25% * var(--spy-thumb-scale, 1)) !important;
+  }
+
+  [data-testid='product-information'] media-gallery:is(.spy-rail-left, .spy-rail-right) .slideshow-controls__thumbnails {
     width: 100%;
   }
 
-  [data-testid='product-information'] .slideshow-controls__thumbnail {
+  [data-testid='product-information'] media-gallery:is(.spy-rail-left, .spy-rail-right) .slideshow-controls__thumbnail {
     width: 100% !important;
+  }
+
+  /* No side rail (bottom thumbnails, dots, counter): the photo takes the column width, so
+     the thumbnail row (or, on tall screens, the dots and arrows) sat below the fold, and
+     the sticky gallery kept it there. Cap the photo so the whole gallery fits under the
+     header: height ≤ screen − header − 1rem (− the thumbnail row), width = height × ratio. */
+  [data-testid='product-information'] media-gallery.media-gallery--carousel:not(.spy-rail-left, .spy-rail-right) slideshow-component {
+    max-width: calc((100svh - var(--spy-header-offset, 0px) - 1rem) * var(--gallery-aspect-ratio, 1));
+  }
+
+  [data-testid='product-information'] media-gallery.media-gallery--carousel:not(.spy-rail-left, .spy-rail-right) slideshow-component:has(> slideshow-controls[thumbnails]:not(.desktop\:hidden)) {
+    max-width: calc((100svh - var(--spy-header-offset, 0px) - 1rem - clamp(44px, 7vw, var(--thumbnail-width))) * var(--gallery-aspect-ratio, 1));
   }
 }
 
+/* 8.33333% = col-xl-1, the same rounded value the build shipped before */
 @media screen and (min-width: 1200px) {
-  [data-testid='product-information'] media-gallery slideshow-component {
+  [data-testid='product-information'] media-gallery.spy-rail-left slideshow-component {
     grid-template:
       'controls container' auto
       'controls arrows' min-content
-      / calc(100% / 12) minmax(0, 1fr) !important;
+      / calc(8.33333% * var(--spy-thumb-scale, 1)) minmax(0, 1fr) !important;
+  }
+
+  [data-testid='product-information'] media-gallery.spy-rail-right slideshow-component {
+    grid-template:
+      'container controls' auto
+      'arrows controls' min-content
+      / minmax(0, 1fr) calc(8.33333% * var(--spy-thumb-scale, 1)) !important;
   }
 }
 

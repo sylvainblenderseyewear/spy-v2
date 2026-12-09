@@ -7,13 +7,21 @@
  * factor falls as the viewport grows (~2.4x at 1440, ~1.6x at 1920). The image is
  * clipped by .product-media (see src/tailwind.css), which lets the zoom grow into
  * the inset and stop at the stage edge.
+ *
+ * Runs only inside a gallery with data-hover-zoom (the gallery's "Hover zoom" setting).
  */
 (function () {
   const ZOOM_TARGET_PX = 1340;
-  const SELECTOR = '[data-testid="product-information"] .product-media';
+  const HOST = '[data-testid="product-information"]';
+  const SELECTOR = `${HOST} .product-media`;
+  const ENABLED = 'media-gallery[data-hover-zoom]';
+  // Horizon's full-screen viewer has its own zoom; ours wrote scale(1) over it
+  const VIEWER = '.dialog-zoomed-gallery';
 
   // Desktop pointers only — touch has no hover and mobile shows dots instead.
   const canHover = () => window.matchMedia('(hover: hover) and (min-width: 750px)').matches;
+  // Checked on every event, so a re-rendered gallery with the setting off is left alone
+  const isOn = (container) => container.closest(ENABLED) !== null;
 
   function imageIn(container) {
     // Images only: video and 3D slides keep their own controls.
@@ -52,11 +60,11 @@
   }
 
   function bind(container) {
-    if (container.dataset.spyHoverZoom === 'on') return;
+    if (container.dataset.spyHoverZoom === 'on' || container.closest(VIEWER)) return;
     container.dataset.spyHoverZoom = 'on';
 
     container.addEventListener('pointerenter', (event) => {
-      if (event.pointerType !== 'mouse' || !canHover()) return;
+      if (event.pointerType !== 'mouse' || !canHover() || !isOn(container)) return;
       const img = imageIn(container);
       if (!img) return;
       trackOrigin(container, img, event);
@@ -67,7 +75,7 @@
     // Also applies the scale, not just the origin: the pointer can already be
     // inside when a variant swap replaces the image, and no enter fires then.
     container.addEventListener('pointermove', (event) => {
-      if (event.pointerType !== 'mouse' || !canHover()) return;
+      if (event.pointerType !== 'mouse' || !canHover() || !isOn(container)) return;
       const img = imageIn(container);
       if (!img) return;
       trackOrigin(container, img, event);
@@ -87,13 +95,21 @@
     (root || document).querySelectorAll(SELECTOR).forEach(bind);
   }
 
+  let observer = null;
+
   function start() {
     bindAll();
     // Variant switches and section re-renders swap the slides out.
-    const host = document.querySelector('[data-testid="product-information"]');
+    const host = document.querySelector(HOST);
     if (!host || !window.MutationObserver) return;
-    new MutationObserver(() => bindAll()).observe(host, { childList: true, subtree: true });
+    if (observer) observer.disconnect();
+    observer = new MutationObserver(() => bindAll());
+    observer.observe(host, { childList: true, subtree: true });
   }
+
+  // The theme editor replaces the whole section after each setting change,
+  // so the old observer would watch a removed node.
+  document.addEventListener('shopify:section:load', start);
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', start);

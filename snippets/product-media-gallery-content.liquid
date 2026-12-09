@@ -129,6 +129,23 @@
     assign pagination_position = 'center'
   endif
 
+  # SPY: only a side thumbnail rail gets the source's column layout (src/tailwind.css).
+  # Bottom, dots and counter keep Horizon's own layout.
+  assign spy_rail_class = ''
+  if media_presentation == 'carousel' and block_settings.slideshow_controls_style == 'thumbnails'
+    if block_settings.thumbnail_position == 'left'
+      assign spy_rail_class = 'spy-rail-left'
+    elsif block_settings.thumbnail_position == 'right'
+      assign spy_rail_class = 'spy-rail-right'
+    endif
+  endif
+
+  # Side rail width: 85px = the source column, other values scale it
+  assign spy_thumb_scale = block_settings.thumbnail_width | divided_by: 85.0 | round: 4
+
+  # The Hover zoom setting prints data-hover-zoom on <media-gallery>;
+  # assets/spy-hover-zoom.js and its cursor only work under it.
+
   assign icons_position = 'center'
 
   # Put the icons on the opposite side of the pagination controls
@@ -379,9 +396,13 @@
       {% if block_settings.extend_media %}
         media-gallery--extend
       {% endif %}
+      {{ spy_rail_class }}
     "
-    style="{% render 'spacing-style', settings: block_settings %} --thumbnail-width: {{ block_settings.thumbnail_width }}px; --media-radius: {{ block_settings.media_radius }}px;{% if block_settings.icons_style contains 'large' %} --slideshow-icon-padding: 0px;{% endif %}--image-gap: {{ block_settings.image_gap }}px;{% unless block_settings.aspect_ratio == 'adapt' %} --gallery-aspect-ratio: {{ block_settings.aspect_ratio }};{% endunless %}"
+    style="{% render 'spacing-style', settings: block_settings %} --thumbnail-width: {{ block_settings.thumbnail_width }}px; --spy-thumb-scale: {{ spy_thumb_scale }}; --media-radius: {{ block_settings.media_radius }}px;{% if block_settings.icons_style contains 'large' %} --slideshow-icon-padding: 0px;{% endif %}--image-gap: {{ block_settings.image_gap }}px;{% unless block_settings.aspect_ratio == 'adapt' %} --gallery-aspect-ratio: {{ block_settings.aspect_ratio }};{% endunless %}"
     data-presentation="{{ media_presentation }}"
+    {% if block_settings.hover_zoom %}
+      data-hover-zoom
+    {% endif %}
     {{ block_shopify_attributes }}
   >
     {% capture slides %}

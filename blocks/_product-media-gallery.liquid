@@ -177,6 +177,7 @@
       "step": 1,
       "unit": "px",
       "default": 64,
+      "info": "85 px is the standard size. Left and right rails grow with the screen.",
       "visible_if": "{{ block.settings.slideshow_controls_style == 'thumbnails' }}"
     },
     {
@@ -260,8 +261,16 @@
     },
     {
       "type": "checkbox",
+      "id": "hover_zoom",
+      "label": "Hover zoom",
+      "info": "Desktop only. Magnifies the photo under the mouse.",
+      "default": true
+    },
+    {
+      "type": "checkbox",
       "id": "zoom",
-      "label": "t:settings.enable_zoom",
+      "label": "Click to open full screen",
+      "info": "Opens the photos in a full-screen viewer.",
       "default": true
     },
     {
