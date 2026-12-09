@@ -51,13 +51,10 @@
     assign extra_val = ''
   endif
 
-  assign ref_val = variant.metafields.spec.sku_ref.value
-  if ref_val == blank
-    assign ref_val = p.metafields.spec.reference.value
-  endif
-  if ref_val == blank
-    assign ref_val = variant.sku
-  endif
+  capture ref_val
+    render 'spy-variant-ref', product: p, variant: variant
+  endcapture
+  assign ref_val = ref_val | strip
 
   assign has_any = false
   if color_val != blank or lens_val != blank or ref_val != blank

@@ -1,0 +1,50 @@
+{%- doc -%}
+  Prints the Ref code of a variant, for the frame summary and the spec table. It uses the
+  variant's spec.sku_ref, then the product's spec.reference, then the variant SKU.
+
+  Helmets keep one size's SKU as the product reference, so that Ref has to follow the
+  picked size. It only switches when the two variants differ in size alone, so lens
+  twins (old SKU + Y code in one product) keep their Ref.
+
+  @param {object} product - product the variant belongs to
+  @param {object} variant - the picked variant
+{%- enddoc -%}
+
+{%- liquid
+  assign ref = variant.metafields.spec.sku_ref.value
+  if ref == blank
+    assign ref = product.metafields.spec.reference.value
+  endif
+  if ref == blank
+    assign ref = variant.sku
+  endif
+
+  assign size_pos = 0
+  for opt in product.options_with_values
+    assign opt_name = opt.name | downcase
+    if opt_name contains 'size'
+      assign size_pos = opt.position
+    endif
+  endfor
+
+  if size_pos > 0 and ref != blank and variant.sku != blank and ref != variant.sku
+    for w in product.variants
+      if w.sku != ref
+        continue
+      endif
+      # Same colour and lens, other size: the Ref belongs to that size, not the picked one
+      assign same_rest = true
+      for value in variant.options
+        if forloop.index != size_pos and value != w.options[forloop.index0]
+          assign same_rest = false
+        endif
+      endfor
+      if same_rest
+        assign ref = variant.sku
+      endif
+      break
+    endfor
+  endif
+
+  echo ref
+-%}

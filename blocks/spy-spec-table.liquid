@@ -8,13 +8,10 @@
 
   # Frame/fit data is product-scoped, lens data is variant-scoped. Resolve the
   # variant-scoped rows here: variant wins, product is the fallback.
-  assign ref_val = vs.sku_ref.value
-  if ref_val == blank
-    assign ref_val = s.reference.value
-  endif
-  if ref_val == blank
-    assign ref_val = v.sku
-  endif
+  capture ref_val
+    render 'spy-variant-ref', product: p, variant: v
+  endcapture
+  assign ref_val = ref_val | strip
 
   assign lens_name_val = vs.lens_name.value
   if lens_name_val == blank
