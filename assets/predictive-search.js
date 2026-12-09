@@ -275,6 +275,9 @@ class PredictiveSearchComponent extends Component {
     const abortController = this.#createAbortController();
 
     const deferredPromise = SearchUpdateEvent.createPromise();
+    // SPY: often nobody listens to this promise, so a search replaced by a newer
+    // keystroke must not end up as an unhandled error (Noibu #211)
+    deferredPromise.promise.catch(() => {});
 
     this.dispatchEvent(
       new SearchUpdateEvent({
@@ -307,9 +310,9 @@ class PredictiveSearchComponent extends Component {
         deferredPromise.resolve({ totalCount: resultCount });
       })
       .catch((error) => {
+        // SPY: listeners get the error through the promise. Throwing it again only made
+        // an unhandled "Load failed" (Noibu #68); the next keystroke searches again.
         deferredPromise.reject(error);
-        if (abortController.signal.aborted) return;
-        throw error;
       });
   }
 
