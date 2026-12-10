@@ -814,3 +814,8 @@ preview theme in a browser that previews 41337, and the issues of 9.14 are close
    out with `/cart/update.js`. This runs after each theme cart change and when /cart opens. The theme's
    own `CartLinesUpdateEvent` then refreshes the cart lists and the bag count. Where Rebuy owns the cart,
    Rebuy does this itself.
+4. **A leftover widget hat leaves** (same script). On a page where the old widget doesn't run (its div
+   was removed by the preview check in 1), a "Rebuy Gift with Purchase" line leaves the cart when the
+   page opens, before Rebuy starts. Seen right after the first push: Goran's cart still held the hat
+   the widget had added minutes before (`_widget_id` 322805, $0), with no − 1 + box and nothing left
+   to take it out. Shoppers keep the widget, so this never runs for them.

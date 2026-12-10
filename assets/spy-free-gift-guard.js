@@ -5,7 +5,10 @@
   So a progress-bar gift that costs money (its discount stopped) leaves the cart, and the cart
   lists and the bag count refresh through the theme's usual cart event.
   Where Rebuy owns the cart (data-cart-engine="rebuy") it does this itself. /cart is the
-  exception: Rebuy's cart doesn't run there. Spec: audit/page-spec-mini-cart-free-hat.md §9.15
+  exception: Rebuy's cart doesn't run there.
+  Also, on a page where the old gift widget doesn't run (a Rebuy cart preview, layout/theme.liquid),
+  a hat that widget added earlier is a leftover with no − 1 + box: it leaves too, before Rebuy starts.
+  Spec: audit/page-spec-mini-cart-free-hat.md §9.15
 */
 import { CartLinesUpdateEvent, StandardEvents } from '@shopify/events';
 import { fetchConfig } from '@theme/utilities';
@@ -20,19 +23,28 @@ const isPaidGift = (item) => {
   return fromBar && Number(item.final_line_price) > 0;
 };
 
+/** A hat from the old gift widget ("Rebuy Gift with Purchase") */
+const isWidgetGift = (item) => /gift with purchase/i.test(String(item.properties?._attribution || ''));
+
+// The inline script after the widget's div removes it in a cart preview
+const widgetOff = !document.querySelector('[data-spy-old-gift-widget]');
+
 // On the other pages Rebuy's cart does this as soon as it owns the cart
 const rebuyHandlesIt = () => !onCartPage && document.documentElement.getAttribute('data-cart-engine') === 'rebuy';
 
 let busy = false;
 
-async function removePaidGifts() {
-  if (busy || rebuyHandlesIt()) return;
+async function removeStrayGifts() {
+  const checkPaid = !rebuyHandlesIt();
+  if (busy || (!checkPaid && !widgetOff)) return;
   busy = true;
   try {
     const res = await fetch(`${Theme.routes.cart_url}.js`, { credentials: 'same-origin' });
     if (!res.ok) return;
     const cart = await res.json();
-    const gifts = (cart.items || []).filter(isPaidGift);
+    const gifts = (cart.items || []).filter(
+      (item) => (checkPaid && isPaidGift(item)) || (widgetOff && isWidgetGift(item))
+    );
     if (!gifts.length) return;
 
     // Ask for the cart sections too, so the lists change in place like after any other edit
@@ -79,10 +91,11 @@ async function removePaidGifts() {
 document.addEventListener(StandardEvents.cartLinesUpdate, (event) => {
   event.promise
     ?.then((result) => {
-      if (result?.detail?.source !== SOURCE) removePaidGifts();
+      if (result?.detail?.source !== SOURCE) removeStrayGifts();
     })
     .catch(() => {});
 });
 
-// A cart that comes to /cart with such a line (changed on another page, or a stored cart)
-if (onCartPage) removePaidGifts();
+// A cart that comes to /cart with such a line (changed on another page, or a stored cart),
+// or a widget hat left from before, while the widget is off
+if (onCartPage || widgetOff) removeStrayGifts();
