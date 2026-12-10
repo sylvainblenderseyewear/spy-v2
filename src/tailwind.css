@@ -87,6 +87,7 @@
   --color-spy-mc-charcoal: #232b38; /* stepper value */
   --color-spy-mc-line:     #dee2e9; /* hairlines and control borders */
   --color-spy-mc-band:     #f2f4f7; /* recommendation band, savings badge */
+  --color-spy-mc-track:    #e5e5e5; /* free-hat bar track below the threshold */
   --color-spy-mc-footline: rgb(237 239 243 / 0.6); /* footer top border, #EDEFF3 at 60% */
 
   /* Mobile nav drawer (was :root in spy-mega-menu) */
@@ -149,6 +150,8 @@
 @source "../layout/**/*.liquid";
 @source "../templates/**/*.{liquid,json}";
 @source "../assets/*.js";
+/* Figma's code dump is a reference doc, not theme code: keep its demo classes out */
+@source not "../audit/mini-cart-figma/free-hat-figma-code.md";
 
 /* ═══════════════════════════════════════════════════════════════════════
    SPY custom styles — migrated here from the old assets/spy-theme.css and

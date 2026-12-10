@@ -242,6 +242,8 @@
     {% comment %} Decides whether Rebuy or the theme drawer answers the bag {% endcomment %}
     <script src="{{ 'spy-cart-handoff.js' | asset_url }}" type="module"></script>
     {% render 'spy-rebuy-widget-templates' %}
+    {% comment %} Free gift on the cart's progress bar: Rebuy waits for + ADD (spec mini-cart-free-hat §9.9) {% endcomment %}
+    <script src="{{ 'spy-free-gift-tap.js' | asset_url }}" defer></script>
 
     {% render 'search-modal' %}
     {% comment %} Rebuy Smart Search: model names on tiles, and which engine draws /search {% endcomment %}

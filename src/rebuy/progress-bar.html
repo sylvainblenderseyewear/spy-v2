@@ -1,0 +1,121 @@
+<div
+  v-if="!!progressBar"
+  data-rebuy-component="progress-bar"
+  data-rebuy-component-id="tiered_progress_bar"
+>
+  <!-- Free-hat bar (Figma "Free Hat Milestone"). Rebuy's own product tier runs it:
+       the threshold, the hat and the add/remove come from the tier settings.
+       hb = the hat tier, its product, the amounts (cents) and whether the hat is in.
+       added needs the tier too: under the threshold the hat line is on its way out.
+       A hat line marked by its minus (spyLeaving, cart-items.html) is on its way out too:
+       the bar opens at the tap, and + ADD waits until Rebuy has taken the hat out. -->
+  <template
+    v-for="hb in [((pb, tier) => tier ? {
+      tier: tier,
+      hat: tier.products[0],
+      min: getTierMinimum(tier),
+      have: Math.max(0, progressBarSubtotal() - getTierExclusionTotal(tier)),
+      done: progressTierReached(tier),
+      added: progressTierReached(tier) && items().some((i) => isGiftItem(i) && String(i.properties._tier) === String(tier.id) && !i.spyLeaving),
+      leaving: items().some((i) => isGiftItem(i) && String(i.properties._tier) === String(tier.id) && i.spyLeaving),
+      offer: getEarnedProducts(pb).find((p) => String(p.tier) === String(tier.id))
+    } : null)(progressBar, (progressBar.tiers || []).find((t) => t.type === 'product' && t.products && t.products.length))]"
+  >
+    <div
+      v-if="hb"
+      v-bind:class="['spy-mc-hat', 'spy-mc-hat--' + (hb.added ? 'added' : hb.done ? 'unlocked' : 'progress')]"
+    >
+      <div class="spy-mc-hat__head">
+        <p class="spy-mc-hat__title" id="spy-mc-hat-title">{{
+          hb.added ? 'FREE Hat added to your cart'
+          : hb.done ? 'You unlocked a FREE Trucker Hat!'
+          : 'Spend ' + formatMoney(hb.min) + ', get a FREE Hat'
+        }}</p>
+        <p class="spy-mc-hat__status">{{
+          hb.added ? 'Added'
+          : hb.done ? 'Unlocked'
+          : formatMoney(Math.max(0, hb.min - hb.have)) + ' away'
+        }}</p>
+      </div>
+
+      <div
+        class="spy-mc-hat__track"
+        role="progressbar"
+        aria-labelledby="spy-mc-hat-title"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        v-bind:aria-valuenow="hb.done || !hb.min ? 100 : Math.floor(hb.have / hb.min * 100)"
+      >
+        <div
+          class="spy-mc-hat__fill"
+          v-bind:style="{ width: (hb.done || !hb.min ? 100 : Math.min(100, hb.have / hb.min * 100)) + '%' }"
+        ></div>
+      </div>
+
+      <!-- The hat: FREE and its struck price in every state (Figma, 10 Dec), and an add
+           button once the bar is full (assets/spy-free-gift-tap.js keeps Rebuy from adding
+           it by itself). Once the hat is in, the row folds away instead of leaving the page:
+           the bar slides to its short size, and the photo never has to load again. -->
+      <div class="spy-mc-hat__more" v-bind:aria-hidden="hb.added ? 'true' : null">
+        <div class="spy-mc-hat__fold">
+          <div class="spy-mc-hat__offer">
+            <div class="spy-mc-hat__image">
+              <img
+                v-if="hb.hat.image && hb.hat.image.src"
+                v-bind:src="sizeImage(hb.hat.image.src, '168x168')"
+                alt=""
+                width="56"
+                height="56"
+              />
+            </div>
+            <div class="spy-mc-hat__info">
+              <p class="spy-mc-hat__name">{{ hb.hat.title }}</p>
+              <p
+                class="spy-mc-hat__price"
+                v-for="cents in [hb.hat.variants && hb.hat.variants[0] ? Math.round(parseFloat(hb.hat.variants[0].price) * 100) : 0]"
+              >
+                <span class="spy-mc-hat__free">FREE&nbsp;&nbsp;</span><span class="sr-only">Original price</span><s class="spy-mc-hat__was" v-html="formatMoney(cents)"></s>
+              </p>
+            </div>
+            <button
+              class="spy-mc-hat__add"
+              type="button"
+              v-if="hb.done && !hb.added"
+              v-bind:disabled="!hb.offer || hb.leaving"
+              v-bind:aria-label="'Add the free ' + hb.hat.title + ' to your cart'"
+              v-on:click="addSingleVariantFreeProduct(hb.offer)"
+            >+ ADD</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- While + ADD shows, load the cart line's bigger photo too (same address as the
+           line's), so the hat line comes in with its picture -->
+      <img
+        class="spy-mc-hat__preload"
+        v-if="hb.done && !hb.added && hb.hat.image && hb.hat.image.src"
+        v-bind:src="sizeImage(hb.hat.image.src, '480x480')"
+        alt=""
+        aria-hidden="true"
+        hidden
+      />
+    </div>
+
+    <!-- No hat tier (offer over, or the hat sold out): the plain free-shipping line, if that tier exists -->
+    <div class="rebuy-cart__progress-bar-wrapper" v-if="!hb">
+      <div class="rebuy-cart__progress-step-wrapper" aria-hidden="true">
+        <div
+          class="rebuy-cart__progress-step"
+          v-for="tier in progressBar.tiers"
+          v-bind:key="tier.id"
+          v-bind:class="{ complete: progressTierReached(tier) }"
+        ></div>
+      </div>
+      <div
+        class="rebuy-cart__progress-bar-prompt"
+        v-if="hasProgressPrompt(progressBar)"
+        v-html="getTierFeedbackText(progressBar)"
+      ></div>
+    </div>
+  </template>
+</div>

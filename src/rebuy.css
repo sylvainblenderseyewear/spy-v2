@@ -503,6 +503,225 @@
   font-weight: 500 !important;
 }
 
+/* Free-hat bar (Figma "Free Hat Milestone", audit/page-spec-mini-cart-free-hat.md).
+   A grey band right under the header, in place of the free-shipping line.
+   States: --progress (hat at full price), --unlocked (FREE + ADD), --added (short bar). */
+#rebuy-cart:has(.spy-mc) [data-rebuy-cart-anchor='goalBox']:has(.spy-mc-hat) {
+  padding: 0 !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  box-sizing: border-box !important;
+  /* The short bar is drawn 72 high, content at the top. Set on every state, so
+     the bar never dips under 72 when it slides back from Added. */
+  min-height: 72px !important;
+  margin: 0 !important;
+  padding: 16px !important;
+  border-radius: 4px !important;
+  background: var(--color-spy-mc-band) !important;
+  transition: margin-bottom 0.3s ease !important;
+}
+
+/* 16px to the first item under the hat row, 8px under the short bar */
+#rebuy-cart:has(.spy-mc) .spy-mc-hat:not(.spy-mc-hat--added) {
+  margin-bottom: 8px !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  min-height: 17px !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__title,
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__status {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 14px !important;
+  line-height: 17px !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__title {
+  min-width: 0 !important;
+  font-weight: 500 !important;
+  color: var(--color-black) !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__status {
+  flex: none !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  color: var(--color-spy-orange-ui) !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat--unlocked .spy-mc-hat__status {
+  font-weight: 600 !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat--added .spy-mc-hat__status {
+  font-weight: 500 !important;
+}
+
+/* Track: grey with an orange fill, all orange once the hat is earned */
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__track {
+  height: 6px !important;
+  overflow: hidden !important;
+  border-radius: 3px !important;
+  background: var(--color-spy-mc-track) !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__fill {
+  height: 100% !important;
+  border-radius: 3px !important;
+  background: var(--color-spy-orange-ui) !important;
+  transition: width 0.3s ease !important;
+}
+
+#rebuy-cart:has(.spy-mc) :is(.spy-mc-hat--unlocked, .spy-mc-hat--added) .spy-mc-hat__track {
+  background: var(--color-spy-orange-ui) !important;
+}
+
+/* The hat row folds away once the hat is in, so the bar slides from its tall size to
+   the short one (0.3s, like the fill) instead of jumping. Grid rows go 1fr → 0fr;
+   -10px takes back the bar's gap, so the short bar is still 72 high. */
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__more {
+  display: grid !important;
+  grid-template-rows: 1fr !important;
+  transition: grid-template-rows 0.3s ease, margin-top 0.3s ease, opacity 0.3s ease, visibility 0s linear 0s !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat--added .spy-mc-hat__more {
+  grid-template-rows: 0fr !important;
+  margin-top: -10px !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: grid-template-rows 0.3s ease, margin-top 0.3s ease, opacity 0.3s ease, visibility 0s linear 0.3s !important;
+}
+
+/* Clip top and bottom only, so the + ADD focus ring keeps its sides */
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__fold {
+  min-height: 0 !important;
+  overflow-y: clip !important;
+}
+
+/* Only there to load the cart line's photo early */
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__preload {
+  display: none !important;
+}
+
+/* Hat row: 56px picture, name and price, then the add button */
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__offer {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding-top: 4px !important;
+}
+
+/* Darken turns the white photo ground into the band colour.
+   A small zoom makes the hat fill the box, as drawn (no stretch). */
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__image {
+  flex: none !important;
+  width: 56px !important;
+  height: 56px !important;
+  overflow: hidden !important;
+  border-radius: 4px !important;
+  mix-blend-mode: darken !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__image img {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+  object-fit: cover !important;
+  transform: scale(1.1111) !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__info {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__name,
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__price {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 14px !important;
+  line-height: 17px !important;
+  letter-spacing: 0 !important;
+  color: var(--color-black) !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__name {
+  overflow: hidden !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__price {
+  font-weight: 400 !important;
+  white-space: nowrap !important;
+}
+
+/* FREE in orange, then the normal price struck out (bar and cart line) */
+#rebuy-cart:has(.spy-mc) :is(.spy-mc-hat__free, .spy-mc-item__free) {
+  font-weight: 700 !important;
+  color: var(--color-spy-orange-ui) !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__was {
+  text-decoration: line-through !important;
+  color: var(--color-spy-strike) !important;
+}
+
+/* + ADD: 64x36 white box with a hairline, orange label */
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__add {
+  display: inline-flex !important;
+  flex: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  min-width: 64px !important;
+  height: 36px !important;
+  margin: 0 !important;
+  padding: 0 13px !important;
+  border: 1px solid var(--color-spy-mc-line) !important;
+  border-radius: 2px !important;
+  background: var(--color-white) !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  line-height: 16px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  white-space: nowrap !important;
+  color: var(--color-spy-orange-ui) !important;
+  cursor: pointer !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__add:disabled {
+  cursor: default !important;
+  opacity: 0.5 !important;
+}
+
+/* Tapped: dimmed and inert until Rebuy answers (assets/spy-free-gift-tap.js) */
+#rebuy-cart:has(.spy-mc) .spy-mc-hat__add[aria-busy='true'] {
+  opacity: 0.5 !important;
+  pointer-events: none !important;
+}
+
 /* Body: the scroll area. Blocks carry their own spacing. */
 #rebuy-cart:has(.spy-mc) [data-rebuy-cart-anchor='body'] {
   gap: 0 !important;
@@ -604,6 +823,80 @@
   color: var(--color-black) !important;
 }
 
+/* Free gift line: orange FREE GIFT over the name, then FREE and the struck price, and
+   the same − 1 + box as other lines (Figma, 10 Dec), so the text column is 70 high like
+   theirs. The photo is shown whole, as drawn. */
+#rebuy-cart:has(.spy-mc) .spy-mc-item__gift-label {
+  font-size: 12px !important;
+  line-height: normal !important;
+  font-weight: 500 !important;
+  text-transform: uppercase !important;
+  color: var(--color-spy-orange-ui) !important;
+}
+
+#rebuy-cart:has(.spy-mc) .rebuy-cart__flyout-item:has(.spy-mc-item__gift-label) .rebuy-cart__flyout-item-media img {
+  object-fit: contain !important;
+}
+
+/* The design lists the free gift last; Shopify puts the newest line first */
+#rebuy-cart:has(.spy-mc) ul[data-smartcart-items] > .rebuy-cart__flyout-item:has(.spy-mc-item__gift-label) {
+  order: 1 !important;
+  border-bottom: 0 !important;
+}
+
+/* The line above the gift keeps its hairline, even when it is last in the code */
+#rebuy-cart:has(.spy-mc) ul[data-smartcart-items]:has(.spy-mc-item__gift-label) > .rebuy-cart__flyout-item:not(:has(.spy-mc-item__gift-label)):last-child {
+  border-bottom: 1px solid var(--color-spy-mc-line) !important;
+}
+
+/* The gift line grows in over 0.3s, like the bar's fold, so the two cancel out and the
+   list under them hardly moves (a jump here counts as layout shift). A transition,
+   not an animation: only a transition can move the !important 97px. The clip keeps
+   the photo inside while the line grows; 6px is room for focus rings. The list's 8px
+   gap grows in with the line (margin-top -8px to 0), or it would jump in at once. */
+#rebuy-cart:has(.spy-mc) ul[data-smartcart-items] > .rebuy-cart__flyout-item:has(.spy-mc-item__gift-label) {
+  height: 97px !important;
+  clip-path: inset(-6px -100vmax) !important;
+  transition: opacity 0.3s ease, height 0.3s ease, min-height 0.3s ease, margin-top 0.3s ease !important;
+}
+
+@starting-style {
+  #rebuy-cart:has(.spy-mc) ul[data-smartcart-items] > .rebuy-cart__flyout-item:has(.spy-mc-item__gift-label):not(:has(.spy-mc-item__info--leaving)) {
+    height: 0 !important;
+    min-height: 0 !important;
+    opacity: 0 !important;
+    margin-top: -8px !important;
+  }
+}
+
+/* Under the threshold the hat folds away in the same 0.3s as the bar opens, so nothing
+   jumps when Rebuy takes the line out about a second later. Rebuy redoes that check
+   after every cart change and on every page load. Rebuy gives the line a new element
+   when its price changes, so the line starts from its full size. The hat's minus folds
+   it the same way, from the tap (cart-items.html). The -8px takes back the list's gap,
+   so nothing moves when Rebuy takes the folded line out. */
+#rebuy-cart:has(.spy-mc) ul[data-smartcart-items] > .rebuy-cart__flyout-item:has(.spy-mc-item__info--leaving) {
+  height: 0 !important;
+  min-height: 0 !important;
+  opacity: 0 !important;
+  margin-top: -8px !important;
+}
+
+@starting-style {
+  #rebuy-cart:has(.spy-mc) ul[data-smartcart-items] > .rebuy-cart__flyout-item:has(.spy-mc-item__info--leaving) {
+    height: 97px !important;
+    min-height: 97px !important;
+    opacity: 1 !important;
+    margin-top: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #rebuy-cart:has(.spy-mc) :is(.spy-mc-hat, .spy-mc-hat__more, ul[data-smartcart-items] > .rebuy-cart__flyout-item) {
+    transition: none !important;
+  }
+}
+
 /* Only printed for products with a real choice (size, lens) */
 #rebuy-cart:has(.spy-mc) .rebuy-cart__flyout-item-variant-title {
   margin: -4px 0 0 !important;
@@ -645,6 +938,13 @@
 
 #rebuy-cart:has(.spy-mc) .rebuy-cart__flyout-item-price .rebuy-money.compare-at {
   margin-left: 4px !important;
+  text-decoration: line-through !important;
+  color: var(--color-spy-strike) !important;
+}
+
+/* Free gift line: FREE, then the normal price struck out in grey.
+   Same weight as the .rebuy-money rules above, or their inherit wins. */
+#rebuy-cart:has(.spy-mc) .rebuy-cart__flyout-item-price .rebuy-money.spy-mc-item__was {
   text-decoration: line-through !important;
   color: var(--color-spy-strike) !important;
 }
@@ -717,7 +1017,7 @@
   color: var(--color-spy-mc-charcoal) !important;
 }
 
-/* Gift lines have no stepper, so they keep a small remove button */
+/* Lines with no stepper keep a small remove button (the free hat has its own − 1 + box) */
 #rebuy-cart:has(.spy-mc) .rebuy-cart__flyout-item-remove {
   position: static !important;
   width: 24px !important;
@@ -1025,6 +1325,23 @@
   color: var(--color-spy-muted) !important;
 }
 
+/* You Might Also Like: one line of colour, as drawn. Long colourways end in "…"
+   instead of making the cards taller than the Figma's 208-218. The title and its
+   link must take the card's width, or the one line pushes them past the card. */
+#rebuy-cart:has(.spy-mc) .large-style-grid .rebuy-product-title,
+#rebuy-cart:has(.spy-mc) .large-style-grid .rebuy-product-title-link {
+  display: block !important;
+  align-self: stretch !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+#rebuy-cart:has(.spy-mc) .large-style-grid .spy-mc-card__colour {
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+}
+
 #rebuy-cart:has(.spy-mc) .rebuy-product-grid.large-style-grid .rebuy-product-price {
   color: var(--color-spy-mc-ink) !important;
 }
@@ -1114,6 +1431,20 @@
   font-weight: 500 !important;
   text-align: right !important;
   color: var(--color-black) !important;
+}
+
+/* Full price, struck out after the total. It shows with the savings badge. */
+#rebuy-cart:has(.spy-mc) .spy-mc-total__was {
+  font-size: 16px !important;
+  line-height: 16px !important;
+  font-weight: 400 !important;
+  white-space: nowrap !important;
+  color: var(--color-spy-strike) !important;
+}
+
+#rebuy-cart:has(.spy-mc) .spy-mc-total__was s {
+  text-decoration: line-through !important;
+  color: inherit !important;
 }
 
 /* Rebuy puts a literal `block` class on this button, and our Tailwind `.block`

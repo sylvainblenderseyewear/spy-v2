@@ -30,8 +30,19 @@
         </a>
       </div>
 
-      <!-- Item Info -->
-      <div v-bind:class="['rebuy-cart__flyout-item-info', { 'is-dropdown-mode': hideQuantitySelectors && !hideQuantitySelectors(item) && quantityInputEnabled() && getQuantityInputType() !== 'buttons' }]">
+      <!-- Item Info. free = a gift line at $0 (Rebuy's progress bar or gift widget):
+           FREE GIFT label, FREE price. Under the threshold the discount stops at once,
+           but Rebuy needs about a second to take the gift out: that line keeps the gift
+           look and folds away (--leaving, src/rebuy.css) instead of showing as a $35 line
+           with a bin. The hat's own minus folds it the same way, from the tap (spyLeaving).
+           Any other gift that costs money reads like any line. -->
+      <div
+        v-for="free in [Number(itemPrice(item)) === 0
+          ? isGiftItem(item) || String((item.properties || {})._attribution).toLowerCase().indexOf('gift with purchase') >= 0
+          : isGiftItem(item) && ((tier) => !!tier && !progressTierReached(tier))(((progressBar && progressBar.tiers) || []).find((t) => String(t.id) === String((item.properties || {})._tier)))]"
+        v-bind:key="'info-' + getLineItemKey(item, index)"
+        v-bind:class="['rebuy-cart__flyout-item-info', { 'spy-mc-item__info--leaving': free && (Number(itemPrice(item)) > 0 || item.spyLeaving), 'is-dropdown-mode': hideQuantitySelectors && !hideQuantitySelectors(item) && quantityInputEnabled() && getQuantityInputType() !== 'buttons' }]"
+      >
         <!-- Model over colour. The model is the product's "collection::" tag;
              the colour is what is left of the title. No tag = full title. -->
         <div
@@ -39,7 +50,9 @@
           v-for="name in [((title, model) => (model && title.length > model.length && title.toLowerCase().indexOf(model.toLowerCase()) === 0) ? { model: model, colour: title.slice(model.length).trim() } : { model: '', colour: title })(String(itemTitle(item) || ''), (String((item.product && item.product.tags) || '').split(',').map(t => t.trim()).find(t => t.toLowerCase().indexOf('collection::') === 0) || '').slice(12))]"
           v-bind:key="'name-' + getLineItemKey(item, index)"
         >
-          <span class="spy-mc-item__model" v-if="name.model">{{ name.model }}</span>
+          <!-- A free gift says so instead of a model -->
+          <span class="spy-mc-item__gift-label" v-if="free">FREE GIFT</span>
+          <span class="spy-mc-item__model" v-else-if="name.model">{{ name.model }}</span>
           <a
             role="heading"
             aria-level="5"
@@ -60,10 +73,10 @@
           v-if="item.variant_title && item.product && item.product.variants && item.product.variants.length > 1"
         ></div>
 
-        <!-- Discount Message -->
+        <!-- Discount Message. Not on a free gift: FREE already says it. -->
         <div
           class="rebuy-cart__flyout-item-discount-message"
-          v-if="hasLineItemDiscount(item)"
+          v-if="!free && hasLineItemDiscount(item)"
           v-html="lineItemDiscountMessage(item)"
         ></div>
 
@@ -98,9 +111,11 @@
 
         <!-- Price left, stepper right -->
         <div class="spy-mc-item__foot">
-          <!-- Pricing -->
+          <!-- Pricing. A free gift reads FREE, then its normal price struck out. -->
           <div class="rebuy-cart__flyout-item-price">
-            <div v-if="itemHasDiscount(item)">
+            <!-- No space between the spans: the two drawn spaces are the &nbsp; pair -->
+            <div v-if="free"><span class="spy-mc-item__free">FREE&nbsp;&nbsp;</span><span class="rebuy-money spy-mc-item__was"><span class="sr-only">Original price</span><span v-html="formatMoney(item.original_price)"></span></span></div>
+            <div v-if="!free && itemHasDiscount(item)">
               <span
                 class="rebuy-money sale"
               >
@@ -114,7 +129,7 @@
                 <span v-html="formatMoney(compareAtPrice(item))"></span>
               </span>
             </div>
-            <div v-if="!itemHasDiscount(item)">
+            <div v-if="!free && !itemHasDiscount(item)">
               <span
                 class="rebuy-money"
               >
@@ -178,6 +193,42 @@
               </button>
             </div>
 
+            <!-- Free hat: the same − 1 + box as other lines (Figma, 10 Dec). Rebuy draws none
+                 on a progress-bar gift, so it is ours. Minus takes the hat out and the bar goes
+                 back to + ADD. Rebuy sets the status back to "ready" about 0.3s before the line
+                 leaves, so the tap marks the line itself (spyLeaving); a marked line ignores more
+                 taps, as a second remove would leave Rebuy stuck. Plus stays off: one free hat
+                 per order. A hat on its way out (under the threshold) gets both off. -->
+            <div
+              class="rebuy-cart__flyout-item-quantity-widget spy-mc-item__gift-stepper"
+              v-if="hideQuantitySelectors && hideQuantitySelectors(item) && free && isGiftItem(item)"
+            >
+              <button
+                class="rebuy-cart__flyout-item-quantity-widget-button"
+                type="button"
+                v-bind:aria-label="'Remove ' + itemTitle(item)"
+                v-bind:disabled="Number(itemPrice(item)) > 0"
+                v-on:click="item.spyLeaving || (removeItem(item), item.spyLeaving = item.status == 'removing')"
+              >
+                <rebuy-icon
+                  v-bind:name="(item.status == 'removing') ? 'refresh-cw' : 'minus'"
+                  v-bind:fast-spin="item.status == 'removing'"
+                ></rebuy-icon>
+              </button>
+              <span class="rebuy-cart__flyout-item-quantity-widget-label">
+                <span class="sr-only">Quantity of {{ itemTitle(item) }}</span>
+                {{ item.quantity }}
+              </span>
+              <button
+                class="rebuy-cart__flyout-item-quantity-widget-button"
+                type="button"
+                v-bind:aria-label="'Increase quantity of ' + itemTitle(item)"
+                disabled
+              >
+                <rebuy-icon name="plus"></rebuy-icon>
+              </button>
+            </div>
+
             <!-- Dropdown Select Mode -->
             <div
               v-bind:class="['rebuy-cart__flyout-item-quantity-dropdown', { 'is-disabled': !isQuantityEnabled(item) }]"
@@ -222,11 +273,13 @@
             >{{ getQuantityError(item) }}</span>
           </div>
 
-          <!-- Remove Item: only for lines that have no stepper, or they could never leave the cart -->
+          <!-- Remove Item: only for lines that have no stepper, or they could never leave the cart.
+               None on a free gift: the free hat has its own − 1 + box above, and a gift-widget
+               gift would only come back (the widget adds it again). -->
           <button
             class="rebuy-cart__flyout-item-remove"
             type="button"
-            v-if="hideQuantitySelectors && hideQuantitySelectors(item)"
+            v-if="hideQuantitySelectors && hideQuantitySelectors(item) && !free"
             v-bind:aria-label="'Remove ' + itemTitle(item)"
             v-on:click="removeItem(item)"
           >

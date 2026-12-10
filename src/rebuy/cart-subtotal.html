@@ -3,25 +3,36 @@
   data-rebuy-component="cart-subtotal"
   data-rebuy-component-id="cart_subtotal"
 >
-  <div class="rebuy-cart__flyout-subtotal spy-mc-total">
+  <!-- sum.now = what the shopper pays, sum.was = the same cart at full price.
+       Rebuy leaves its progress-bar gifts out of the full price, so a free one is added back. -->
+  <div
+    class="rebuy-cart__flyout-subtotal spy-mc-total"
+    v-for="sum in [typeof getOriginalCartTotal === 'function' && typeof subtotalNumber === 'function' ? {
+      now: subtotalNumber(),
+      was: getOriginalCartTotal() + items().filter((i) => isGiftItem(i) && Number(itemPrice(i)) === 0).reduce((s, i) => s + i.original_line_price, 0)
+    } : null]"
+  >
     <div class="rebuy-cart__flyout-subtotal-label">
       <span v-html="subtotalLabel()"></span>
     </div>
 
-    <!-- Savings badge: compare-at savings plus discounts. Hidden at zero. -->
-    <div
-      class="spy-mc-saving"
-      v-if="typeof getOriginalCartTotal === 'function' && typeof subtotalNumber === 'function' && getOriginalCartTotal() > subtotalNumber()"
-    >
+    <!-- Savings badge: compare-at savings, discounts and free gifts. Hidden at zero. -->
+    <div class="spy-mc-saving" v-if="sum && sum.was > sum.now">
       <svg class="spy-mc-saving__icon" aria-hidden="true" focusable="false" viewBox="0 0 448 512" width="12" height="12">
         <path fill="currentColor" d="M0 80V229.500c0 17 6.700 33.300 18.700 45.300l176 176c25 25 65.500 25 90.500 0L418.700 317.300c25-25 25-65.500 0-90.500l-176-176c-12-12-28.300-18.700-45.300-18.700H48C21.500 32 0 53.500 0 80zm112 32a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/>
       </svg>
-      <span>You're saving <span v-html="formatMoney(getOriginalCartTotal() - subtotalNumber())"></span></span>
+      <span>You're saving <span v-html="formatMoney(sum.was - sum.now)"></span></span>
     </div>
 
     <div class="rebuy-cart__flyout-subtotal-amount">
       <span class="sr-only">Cart total</span>
-      <span v-html="typeof subtotalNumber === 'function' ? formatMoney(subtotalNumber()) : subtotal()"></span>
+      <span v-html="sum ? formatMoney(sum.now) : subtotal()"></span>
+    </div>
+
+    <!-- The full price, struck out after the total -->
+    <div class="spy-mc-total__was" v-if="sum && sum.was > sum.now">
+      <span class="sr-only">Full price</span>
+      <s v-html="formatMoney(sum.was)"></s>
     </div>
   </div>
 </div>

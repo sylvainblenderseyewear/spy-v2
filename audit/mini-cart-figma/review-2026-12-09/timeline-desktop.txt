@@ -1,0 +1,427 @@
+=== atc  (window 11.5s)
+  net  +684.60009765625ms → +1535.60009765625ms  POST 200 /cart/add.js
+  net  +1538.60009765625ms → +2101.60009765625ms  GET 200 /cart.json
+  net  +1539.60009765625ms → +2055.60009765625ms  GET 200 /cart.json
+  net  +2106.60009765625ms → +3888.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325521?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=16&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-cru
+  net  +2107.60009765625ms → +2588.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325522?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=3&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-crus
+  net  +2249.60009765625ms → +3441.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325528?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +2249.60009765625ms → +3638.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325527?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +2250.60009765625ms → +2751.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325529?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +2250.60009765625ms → +2795.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325530?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  rebuy +-34.0ms  rebuy.beforeProductsChange
+  rebuy +-34.0ms  rebuy.init
+  rebuy +-34.0ms  rebuy.beforeReady
+  rebuy +-34.0ms  rebuy.productsReady
+  rebuy +-34.0ms  rebuy.productsChange
+  rebuy +253.0ms  rebuy.ready
+  input +665.0ms  pointerdown on span.add-to-cart__added: 72ms to the next paint (delay 3, handlers 2)
+  input +665.0ms  pointerup on span.add-to-cart__added: 72ms to the next paint (delay 7, handlers 0)
+  input +665.0ms  click on span.add-to-cart__added: 72ms to the next paint (delay 8, handlers 10)
+  rebuy +1537.0ms  rebuy:cart.add
+  rebuy +2069.0ms  rebuy:cart.change
+  rebuy +2088.0ms  rebuy:smartcart.show
+  rebuy +2555.0ms  rebuy.beforeProductsChange
+  rebuy +2557.0ms  rebuy.productsChange
+  rebuy +2733.0ms  rebuy.beforeProductsChange
+  rebuy +2734.0ms  rebuy.productsChange
+  rebuy +2777.0ms  rebuy.beforeProductsChange
+  rebuy +2778.0ms  rebuy.productsChange
+  rebuy +3422.0ms  rebuy.beforeProductsChange
+  rebuy +3423.0ms  rebuy.productsChange
+  rebuy +3619.0ms  rebuy.beforeProductsChange
+  rebuy +3621.0ms  rebuy.productsReady
+  rebuy +3621.0ms  rebuy.productsChange
+  rebuy +3884.0ms  rebuy.beforeProductsChange
+  rebuy +3887.0ms  rebuy.productsChange
+  frame gaps >40ms: 6, worst 83ms at +2119.0(83), +3869.0(67), +219.0(50), +836.0(50), +886.0(50), +2052.0(50)
+  state +-280.0ms  bar img=loaded
+  state +684.0ms  recs="hidden" cards 4 imgs 2/4
+  state +2110.0ms  open=True ;; title=Shopping Cart (1) ;; bar at=[48, 135], status=$90 away, fill=40% ;; lines CRUSHER ELITE ECO | Black LL Clear | Price $60 | qty 1 @199,97 ;; recs=[352,467] cards 4 imgs 2/4 ;; total=Total : Cart total $60 @[768,24] ;; empty=
+  state +2154.0ms  panelX=1432 ;; recs=[352,467] cards 4 imgs 3/4
+  state +2203.0ms  panelX=1333
+  state +2268.0ms  panelX=1216
+  state +2454.0ms  panelX=1069
+  state +2471.0ms  panelX=1067
+  state +2504.0ms  panelX=1065
+  state +2970.0ms  recs=[352,467] cards 4 imgs 4/4
+  state +3935.0ms  recs=[352,493] cards 4 imgs 0/4
+  state +4220.0ms  recs=[352,493] cards 4 imgs 2/4
+  state +4470.0ms  recs=[352,493] cards 4 imgs 4/4
+  frames in window 152, distinct 24
+
+=== plus-to-2  (window 7.1s)
+  net  +757.60009765625ms → +1723.60009765625ms  POST 200 /cart/change.js
+  net  +1729.60009765625ms → +2070.60009765625ms  GET 200 /cart.json
+  net  +2086.60009765625ms → +2478.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325522?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=3&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-crus
+  net  +2086.60009765625ms → +2480.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325521?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=16&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-cru
+  net  +2246.60009765625ms → +2760.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325528?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +2246.60009765625ms → +2765.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325527?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +2247.60009765625ms → +2619.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325529?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +2247.60009765625ms → +2692.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325530?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  input + 39.0ms  pointerdown on button.rebuy-cart__flyout-item-quantity-widget-button@cart-items: 32ms to the next paint (delay 2, handlers 1)
+  input + 39.0ms  pointerup on button.rebuy-cart__flyout-item-quantity-widget-button@cart-items: 32ms to the next paint (delay 3, handlers 0)
+  input + 39.0ms  click on button.rebuy-cart__flyout-item-quantity-widget-button@cart-items: 32ms to the next paint (delay 3, handlers 4)
+  rebuy +1722.0ms  rebuy:smartcart.line-item-increase
+  rebuy +2070.0ms  rebuy:cart.change
+  rebuy +2083.0ms  rebuy:smartcart.show
+  SHIFT +2088.0ms  0  div.rebuy-cart__flyout-subtotal-amount@cart-subtotal [1398, 770, 27, 20]→[1389, 770, 36, 20]
+  rebuy +2464.0ms  rebuy.beforeProductsChange
+  rebuy +2466.0ms  rebuy.productsChange
+  rebuy +2467.0ms  rebuy.beforeProductsChange
+  rebuy +2469.0ms  rebuy.productsChange
+  rebuy +2612.0ms  rebuy.beforeProductsChange
+  rebuy +2614.0ms  rebuy.productsChange
+  rebuy +2684.0ms  rebuy.beforeProductsChange
+  rebuy +2686.0ms  rebuy.productsChange
+  rebuy +2751.0ms  rebuy.beforeProductsChange
+  rebuy +2752.0ms  rebuy.productsChange
+  rebuy +2763.0ms  rebuy.beforeProductsChange
+  rebuy +2765.0ms  rebuy.productsReady
+  rebuy +2765.0ms  rebuy.productsChange
+  state +2088.0ms  title=Shopping Cart (2) ;; bar status=$30 away, fill=80% ;; lines CRUSHER ELITE ECO | Black LL Clear | Price $60 | qty 2 @199,97 ;; total=Total : Cart total $120 @[768,24]
+  frames in window 121, distinct 7
+
+=== plus-to-3  (window 10.1s)
+  net  +745.60009765625ms → +1348.60009765625ms  POST 200 /cart/change.js
+  net  +1385.60009765625ms → +2136.60009765625ms  GET 200 /cart.json
+  net  +2166.60009765625ms → +2550.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325521?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=16&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-cru
+  net  +2166.60009765625ms → +2664.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325522?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=3&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-crus
+  net  +2312.60009765625ms → +2675.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325529?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +2312.60009765625ms → +2683.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325530?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +2312.60009765625ms → +2814.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325527?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +2312.60009765625ms → +2814.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325528?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  input + 40.0ms  pointerdown on button.rebuy-cart__flyout-item-quantity-widget-button@cart-items: 32ms to the next paint (delay 1, handlers 1)
+  input + 40.0ms  pointerup on button.rebuy-cart__flyout-item-quantity-widget-button@cart-items: 32ms to the next paint (delay 2, handlers 0)
+  input + 40.0ms  click on button.rebuy-cart__flyout-item-quantity-widget-button@cart-items: 32ms to the next paint (delay 2, handlers 3)
+  rebuy +1380.0ms  rebuy:smartcart.line-item-increase
+  rebuy +2136.0ms  rebuy:cart.change
+  rebuy +2150.0ms  rebuy:smartcart.show
+  rebuy +2524.0ms  rebuy.beforeProductsChange
+  rebuy +2526.0ms  rebuy.productsChange
+  rebuy +2638.0ms  rebuy.beforeProductsChange
+  rebuy +2639.0ms  rebuy.productsChange
+  rebuy +2666.0ms  rebuy.beforeProductsChange
+  rebuy +2667.0ms  rebuy.productsChange
+  rebuy +2685.0ms  rebuy.beforeProductsChange
+  rebuy +2687.0ms  rebuy.productsChange
+  rebuy +2805.0ms  rebuy.beforeProductsChange
+  rebuy +2806.0ms  rebuy.productsChange
+  rebuy +2814.0ms  rebuy.beforeProductsChange
+  rebuy +2815.0ms  rebuy.productsReady
+  rebuy +2815.0ms  rebuy.productsChange
+  state +2167.0ms  title=Shopping Cart (3) ;; bar state=unlocked, title=You unlocked a FREE Trucker Hat!, status=Unlocked, fill=100%, price=FREE Original price$35, add=on ;; lines CRUSHER ELITE ECO | Black LL Clear | Price $60 | qty 3 @199,97 ;; total=Total : Cart total $180 @[768,24]
+  frames in window 106, distinct 4
+
+=== add-hat  (window 12.1s)
+  net  +47.60009765625ms → +749.60009765625ms  POST 200 /cart/add.js
+  net  +753.60009765625ms → +1113.60009765625ms  GET 200 /cart.json
+  net  +1131.60009765625ms → +1508.60009765625ms  GET 200 rebuy:/api/v1/products/static?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&ids=15518435705139&cache_key=1796761019
+  net  +1131.60009765625ms → +3237.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325521?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=16&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-cru
+  net  +1132.60009765625ms → +1521.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325522?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=3&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-crus
+  net  +1310.60009765625ms → +1931.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325527?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +1310.60009765625ms → +1975.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325530?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +1310.60009765625ms → +1976.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325529?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +1310.60009765625ms → +2159.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325528?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +1521.60009765625ms → +2168.60009765625ms  POST 200 /cart/update.js
+  net  +2160.60009765625ms → +2455.60009765625ms  GET 200 /cart.json
+  net  +2472.60009765625ms → +2906.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325522?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=3&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-crus
+  net  +2472.60009765625ms → +3366.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325521?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=16&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-cru
+  net  +2622.60009765625ms → +3140.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325528?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +2622.60009765625ms → +3178.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325527?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +2622.60009765625ms → +3334.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325530?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +2622.60009765625ms → +3359.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325529?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  input + 42.0ms  pointerdown on button.spy-mc-hat__add@progress-bar: 16ms to the next paint (delay 1, handlers 1)
+  input + 42.0ms  pointerup on button.spy-mc-hat__add@progress-bar: 16ms to the next paint (delay 2, handlers 0)
+  input + 42.0ms  click on button.spy-mc-hat__add@progress-bar: 16ms to the next paint (delay 2, handlers 3)
+  rebuy +752.0ms  rebuy:cart.add
+  rebuy +1114.0ms  rebuy:cart.change
+  SHIFT +1155.0ms  0.0133  div@cart [1065, 191, 375, 558]→[1065, 120, 375, 629]; p.spy-mc-hat__status@progress-bar [1367, 64, 59, 17]→[1385, 64, 40, 17]
+  rebuy +1501.0ms  rebuy:smartcart.show
+  rebuy +1536.0ms  rebuy.beforeProductsChange
+  rebuy +1538.0ms  rebuy.productsChange
+  rebuy +1921.0ms  rebuy.beforeProductsChange
+  rebuy +1922.0ms  rebuy.productsChange
+  rebuy +1966.0ms  rebuy.beforeProductsChange
+  rebuy +1968.0ms  rebuy.productsChange
+  rebuy +1979.0ms  rebuy.beforeProductsChange
+  rebuy +1982.0ms  rebuy.productsChange
+  rebuy +2150.0ms  rebuy.beforeProductsChange
+  rebuy +2152.0ms  rebuy.productsReady
+  rebuy +2152.0ms  rebuy.productsChange
+  rebuy +2457.0ms  rebuy:cart.change
+  rebuy +2896.0ms  rebuy.beforeProductsChange
+  rebuy +2897.0ms  rebuy.productsChange
+  rebuy +3134.0ms  rebuy.beforeProductsChange
+  rebuy +3136.0ms  rebuy.productsChange
+  rebuy +3172.0ms  rebuy.beforeProductsChange
+  rebuy +3174.0ms  rebuy.productsChange
+  rebuy +3223.0ms  rebuy.beforeProductsChange
+  rebuy +3227.0ms  rebuy.productsChange
+  rebuy +3331.0ms  rebuy.beforeProductsChange
+  rebuy +3332.0ms  rebuy.productsChange
+  rebuy +3354.0ms  rebuy.beforeProductsChange
+  rebuy +3356.0ms  rebuy.productsReady
+  rebuy +3356.0ms  rebuy.productsChange
+  rebuy +3377.0ms  rebuy.beforeProductsChange
+  rebuy +3382.0ms  rebuy.productsChange
+  frame gaps >40ms: 2, worst 50ms at +3238.0(50), +3388.0(50)
+  state +1155.0ms  title=Shopping Cart (4) ;; bar state=added, at=[48, 72], title=FREE Hat added to your cart, status=Added, price=None, add=none, img=none ;; lines FREE GIFT | Orange Camo Trucker Hat | FREE Original price$35 | qty  @233,97 || CRUSHER ELITE ECO | Black LL Clear | Price $60 | qty 3 @128,97 ;; recs=[386,493] cards 4 imgs 4/4 ;; total=Total : You're saving $35 Cart total $180 Full price $215 @[768,24]
+  state +3289.0ms  recs=[386,493] cards 4 imgs 3/4
+  state +3806.0ms  recs=[386,493] cards 4 imgs 4/4
+  frames in window 11, distinct 5
+
+=== minus-to-2  (window 12.2s)
+  net  +81.60009765625ms → +1028.60009765625ms  POST 200 /cart/change.js
+  net  +1000.60009765625ms → +1300.60009765625ms  GET 200 /cart.json
+  net  +1339.60009765625ms → +1714.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325522?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=3&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-crus
+  net  +1339.60009765625ms → +1774.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325521?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=16&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-cru
+  net  +1339.60009765625ms → +1996.60009765625ms  POST 200 /cart/update.js
+  net  +2001.60009765625ms → +2336.60009765625ms  GET 200 /cart.json
+  net  +2377.60009765625ms → +3023.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325521?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=16&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-cru
+  net  +2377.60009765625ms → +3069.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325522?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=3&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-crus
+  net  +2377.60009765625ms → +3083.60009765625ms  POST 200 /cart/update.js
+  net  +3063.60009765625ms → +3789.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325527?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +3063.60009765625ms → +3790.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325528?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +3064.60009765625ms → +3434.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325529?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +3064.60009765625ms → +3636.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325530?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +3078.60009765625ms → +3420.60009765625ms  GET 200 /cart.json
+  net  +3439.60009765625ms → +3846.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325522?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=3&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-crus
+  net  +3439.60009765625ms → +3961.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325521?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=16&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-cru
+  net  +3593.60009765625ms → +4178.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325529?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +3593.60009765625ms → +4373.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325528?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +3593.60009765625ms → +4375.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325527?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +3594.60009765625ms → +4373.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325530?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  input + 37.0ms  pointerdown on button.rebuy-cart__flyout-item-quantity-widget-button@cart-items: 64ms to the next paint (delay 1, handlers 1)
+  input + 37.0ms  pointerup on button.rebuy-cart__flyout-item-quantity-widget-button@cart-items: 64ms to the next paint (delay 3, handlers 0)
+  input + 37.0ms  click on button.rebuy-cart__flyout-item-quantity-widget-button@cart-items: 64ms to the next paint (delay 4, handlers 8)
+  rebuy +993.0ms  rebuy:smartcart.line-item-decrease
+  rebuy +1319.0ms  rebuy:cart.change
+  SHIFT +1356.0ms  0.0064  li.rebuy-cart__flyout-item.spy-mc-item@cart-items [1081, 128, 343, 97]→[1081, 233, 343, 97]; div.rebuy-cart__flyout-subtotal-amount@cart-subtotal [1220, 768, 119, 24]→[1389, 770, 36, 20]
+  rebuy +1699.0ms  rebuy.beforeProductsChange
+  rebuy +1701.0ms  rebuy.productsChange
+  rebuy +1759.0ms  rebuy.beforeProductsChange
+  rebuy +1762.0ms  rebuy.productsChange
+  rebuy +1998.0ms  rebuy:smartcart.show
+  rebuy +2335.0ms  rebuy:cart.change
+  rebuy +2357.0ms  rebuy:smartcart.show
+  SHIFT +2377.0ms  0.0133  div@cart [1065, 120, 375, 629]→[1065, 191, 375, 558]; p.spy-mc-hat__status@progress-bar [1385, 64, 40, 17]→[1364, 64, 62, 17]
+  rebuy +2985.0ms  rebuy.beforeProductsChange
+  rebuy +2988.0ms  rebuy.productsChange
+  rebuy +3075.0ms  rebuy.beforeProductsChange
+  rebuy +3077.0ms  rebuy.productsChange
+  rebuy +3422.0ms  rebuy:cart.change
+  rebuy +3442.0ms  rebuy.beforeProductsChange
+  rebuy +3444.0ms  rebuy.productsChange
+  rebuy +3628.0ms  rebuy.beforeProductsChange
+  rebuy +3782.0ms  rebuy.beforeProductsChange
+  rebuy +3782.0ms  rebuy.beforeProductsChange
+  rebuy +3834.0ms  rebuy.beforeProductsChange
+  rebuy +3836.0ms  rebuy.productsChange
+  rebuy +3948.0ms  rebuy.beforeProductsChange
+  rebuy +3950.0ms  rebuy.productsChange
+  rebuy +4171.0ms  rebuy.beforeProductsChange
+  rebuy +4172.0ms  rebuy.productsChange
+  rebuy +4366.0ms  rebuy.beforeProductsChange
+  rebuy +4368.0ms  rebuy.productsChange
+  rebuy +4374.0ms  rebuy.beforeProductsChange
+  rebuy +4375.0ms  rebuy.productsChange
+  rebuy +4381.0ms  rebuy.beforeProductsChange
+  rebuy +4382.0ms  rebuy.productsReady
+  rebuy +4382.0ms  rebuy.productsChange
+  frame gaps >40ms: 2, worst 50ms at +231.0(50), +1798.0(50)
+  state +1355.0ms  title=Shopping Cart (3) ;; bar fill=80% ;; lines  | Orange Camo Trucker Hat | Price $35 | qty  [remove] @128,97 || CRUSHER ELITE ECO | Black LL Clear | Price $60 | qty 2 @233,97 ;; total=Total : Cart total $120 @[768,24]
+  state +2378.0ms  title=Shopping Cart (2) ;; bar state=progress, at=[48, 135], title=Spend $150, get a FREE Hat, status=$30 away, price=$35, img=loading ;; lines CRUSHER ELITE ECO | Black LL Clear | Price $60 | qty 2 @199,97 ;; recs=[352,493] cards 4 imgs 4/4
+  state +2732.0ms  bar img=loaded
+  state +3036.0ms  recs=[352,493] cards 4 imgs 3/4
+  state +3599.0ms  recs=[352,493] cards 4 imgs 4/4
+  frames in window 84, distinct 6
+
+=== minus-to-1  (window 7.1s)
+  net  +46.60009765625ms → +933.60009765625ms  POST 200 /cart/change.js
+  net  +928.60009765625ms → +1668.60009765625ms  GET 200 /cart.json
+  net  +1683.60009765625ms → +2067.60009765625ms  GET 200 rebuy:/api/v1/products/static?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&ids=15480416436531&cache_key=1796761019
+  net  +1684.60009765625ms → +2065.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325522?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=3&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-crus
+  net  +1684.60009765625ms → +2070.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325521?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=16&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-cru
+  net  +1844.60009765625ms → +2231.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325529?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +1844.60009765625ms → +2381.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325527?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +1844.60009765625ms → +2381.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325528?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +1845.60009765625ms → +2231.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325530?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  input + 28.0ms  pointerdown on button.rebuy-cart__flyout-item-quantity-widget-button@cart-items: 32ms to the next paint (delay 1, handlers 1)
+  input + 28.0ms  pointerup on button.rebuy-cart__flyout-item-quantity-widget-button@cart-items: 32ms to the next paint (delay 2, handlers 0)
+  input + 28.0ms  click on button.rebuy-cart__flyout-item-quantity-widget-button@cart-items: 32ms to the next paint (delay 2, handlers 3)
+  rebuy +921.0ms  rebuy:smartcart.line-item-decrease
+  rebuy +1666.0ms  rebuy:cart.change
+  rebuy +1680.0ms  rebuy:smartcart.show
+  SHIFT +1685.0ms  0  div.rebuy-cart__flyout-subtotal-amount@cart-subtotal [1389, 770, 36, 20]→[1398, 770, 27, 20]
+  rebuy +2051.0ms  rebuy.beforeProductsChange
+  rebuy +2052.0ms  rebuy.productsChange
+  rebuy +2059.0ms  rebuy.beforeProductsChange
+  rebuy +2062.0ms  rebuy.productsChange
+  rebuy +2215.0ms  rebuy.beforeProductsChange
+  rebuy +2217.0ms  rebuy.productsChange
+  rebuy +2226.0ms  rebuy.beforeProductsChange
+  rebuy +2228.0ms  rebuy.productsChange
+  rebuy +2365.0ms  rebuy.beforeProductsChange
+  rebuy +2367.0ms  rebuy.productsChange
+  rebuy +2375.0ms  rebuy.beforeProductsChange
+  rebuy +2377.0ms  rebuy.productsReady
+  rebuy +2377.0ms  rebuy.productsChange
+  frame gaps >40ms: 1, worst 50ms at +2106.0(50)
+  state +1685.0ms  title=Shopping Cart (1) ;; bar status=$90 away, fill=40% ;; lines CRUSHER ELITE ECO | Black LL Clear | Price $60 | qty 1 @199,97 ;; total=Total : Cart total $60 @[768,24]
+  frames in window 77, distinct 8
+
+=== remove-last  (window 9.1s)
+  net  +69.60009765625ms → +698.60009765625ms  POST 200 /cart/update.js
+  net  +689.60009765625ms → +1890.60009765625ms  GET 200 /cart.json
+  net  +1929.60009765625ms → +2344.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325522?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=3&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-crus
+  net  +1929.60009765625ms → +2675.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325521?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=16&url=https%3A%2F%2Fwww.spyoptic.com%2Fproducts%2Fspy-cru
+  net  +2050.60009765625ms → +2835.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325527?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +2051.60009765625ms → +2640.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325530?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +2051.60009765625ms → +2641.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325529?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  net  +2051.60009765625ms → +2644.60009765625ms  GET 200 rebuy:/api/v1/custom/id/325528?key=82d647384c19aa6ea2b91cfc8346aa93c7e532a7&limit=11&shopify_collection_ids=&shopify_order_ids=&shopify_prod
+  input + 47.0ms  pointerdown on button.rebuy-cart__flyout-item-quantity-widget-button@cart-items: 48ms to the next paint (delay 0, handlers 1)
+  input + 47.0ms  pointerup on button.rebuy-cart__flyout-item-quantity-widget-button@cart-items: 48ms to the next paint (delay 1, handlers 0)
+  input + 47.0ms  click on button.rebuy-cart__flyout-item-quantity-widget-button@cart-items: 48ms to the next paint (delay 1, handlers 4)
+  rebuy +685.0ms  rebuy:smartcart.line-item-removed
+  rebuy +685.0ms  rebuy:smartcart.line-item-decrease
+  rebuy +1889.0ms  rebuy:cart.change
+  rebuy +1916.0ms  rebuy:smartcart.show
+  SHIFT +1929.0ms  0.0245  div@cart [1065, 191, 375, 558]→[1065, 48, 375, 852]
+  rebuy +2307.0ms  rebuy.beforeProductsChange
+  rebuy +2309.0ms  rebuy.productsChange
+  rebuy +2636.0ms  rebuy.beforeProductsChange
+  rebuy +2637.0ms  rebuy.productsChange
+  rebuy +2649.0ms  rebuy.beforeProductsChange
+  rebuy +2652.0ms  rebuy.productsChange
+  rebuy +2694.0ms  rebuy.beforeProductsChange
+  rebuy +2695.0ms  rebuy.productsChange
+  rebuy +2713.0ms  rebuy.beforeProductsChange
+  rebuy +2714.0ms  rebuy.productsChange
+  rebuy +2830.0ms  rebuy.beforeProductsChange
+  rebuy +2831.0ms  rebuy.productsReady
+  rebuy +2831.0ms  rebuy.productsChange
+  state +1932.0ms  title=Shopping Cart (0) ;; bar at=hidden, status=$150 away, fill=0% ;; lines  ;; recs="hidden" cards 4 imgs 4/4 ;; total=none ;; empty=empty state
+  state +2700.0ms  recs="hidden" cards 4 imgs 3/4
+  state +3939.0ms  recs="hidden" cards 4 imgs 4/4
+  frames in window 44, distinct 4
+
+=== close  (window 1.6s)
+  rebuy + 51.0ms  rebuy:smartcart.hide
+  input + 33.0ms  pointerdown on path@cart: 48ms to the next paint (delay 4, handlers 0)
+  input + 34.0ms  pointerup on path@cart: 48ms to the next paint (delay 4, handlers 0)
+  input + 34.0ms  click on path@cart: 48ms to the next paint (delay 4, handlers 29)
+  state + 69.0ms  open=False
+  state +204.0ms  panelX=1227
+  state +231.0ms  panelX=1355
+  state +416.0ms  panelX=1435
+  state +481.0ms  panelX=1440
+  frames in window 27, distinct 11
+
+=== reopen  (window 2.5s)
+  rebuy +  1.0ms  rebuy:smartcart.show
+  state + 16.0ms  open=True
+  state +218.0ms  panelX=1106
+  state +468.0ms  panelX=1065
+  frames in window 27, distinct 15
+
+console/page errors: 86
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/.well-known/shopify/monorail/unstable/produce_batch
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/.well-known/shopify/monorail/unstable/produce_batch
+  error: Failed to load resource: net::ERR_FAILED  https://cdn.noibu.com/collect-core.js
+  error: Failed to load resource: net::ERR_FAILED  https://static.klaviyo.com/onsite/js/X9Hdku/klaviyo.js?company_id=X9Hdku
+  error: Error loading Shopify features: [Error: consent-tracking-api@1.0 has already been loaded at version 0.1
+    at alreadyLoaded (https:…]  https://www.spyoptic.com/?cart_version=2&preview_smart_cart=41337&viewcart=true
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/api/collect
+  error: Framing 'https://shop.app/' violates the following Content Security Policy directive: "frame-ancestors 'self' https://shop.app https://shop.com https://admin.shopify.com". The request has been blocked  
+  error: Failed to load resource: the server responded with a status of 403 ()  chrome-error://chromewebdata/
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/api/collect
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/api/collect
+  error: Failed to load resource: net::ERR_FAILED  https://monorail-edge.shopifysvc.com/v1/produce
+  error: Error producing monorail event MonorailRequestError: Error completing request. A network failure may have prevented the request from completing. Error: TypeError: Failed to fetch. Schemas: shopify_pay  https://shopify-assets.shopifycdn.com/shopifycloud/arrive-server/pay/vite-pay/assets/notifier-DYakOuJT.js
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/api/collect
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/web-pixels@517eed15w99d63b05pbbd1414fm5ce255dd/app/web-pixel-2899771699@a3321ca85cf5aaf6b57585fcd8d67b3a~2/pixel.modern.js
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/.well-known/shopify/monorail/unstable/produce_batch
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/.well-known/shopify/monorail/unstable/produce_batch
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/api/collect
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/.well-known/shopify/monorail/unstable/produce_batch
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/.well-known/shopify/monorail/unstable/produce_batch
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/.well-known/shopify/monorail/unstable/produce_batch
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/.well-known/shopify/monorail/unstable/produce_batch
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/.well-known/shopify/monorail/unstable/produce_batch
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/api/collect
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/api/collect
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/api/collect
+  warning: The resource https://www.spyoptic.com/cdn/shop/t/26/assets/overflow-list.css?v=79008414128856891591796771406 was preloaded using link preload but not used within a few seconds from the window's load e  https://www.spyoptic.com/?cart_version=2&preview_smart_cart=41337&viewcart=true
+  warning: The resource https://www.spyoptic.com/cdn/shop/t/25/assets/base.css?v=49212612691680907131795026841 (as=style) was preloaded using link preload in Early Hints but not used within a few seconds from th  https://www.spyoptic.com/?cart_version=2&preview_smart_cart=41337&viewcart=true
+  warning: The resource https://www.spyoptic.com/cdn/shop/t/25/compiled_assets/styles.css?v=84806428212758748301795026841 (as=style) was preloaded using link preload in Early Hints but not used within a few seco  https://www.spyoptic.com/?cart_version=2&preview_smart_cart=41337&viewcart=true
+  warning: The resource https://www.spyoptic.com/cdn/shop/t/25/assets/tailwind.css?v=151464324082013960381795026841 (as=style) was preloaded using link preload in Early Hints but not used within a few seconds fr  https://www.spyoptic.com/?cart_version=2&preview_smart_cart=41337&viewcart=true
+  warning: The resource https://www.spyoptic.com/cdn/shop/t/25/assets/overflow-list.css?v=16727044177065489451795026841 (as=style) was preloaded using link preload in Early Hints but not used within a few second  https://www.spyoptic.com/?cart_version=2&preview_smart_cart=41337&viewcart=true
+  warning: Blocked aria-hidden on an element because its descendant retained focus. The focus must not be hidden from assistive technology users. Avoid using aria-hidden on a focused element or its ancestor. Con  https://www.spyoptic.com/?cart_version=2&preview_smart_cart=41337&viewcart=true
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/.well-known/shopify/monorail/unstable/produce_batch
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/.well-known/shopify/monorail/unstable/produce_batch
+  error: Failed to load resource: net::ERR_FAILED  https://static.klaviyo.com/onsite/js/X9Hdku/klaviyo.js?company_id=X9Hdku
+  error: Failed to load resource: net::ERR_FAILED  https://cdn.noibu.com/collect-core.js
+  error: Error loading Shopify features: [Error: consent-tracking-api@1.0 has already been loaded at version 0.1
+    at alreadyLoaded (https:…]  https://www.spyoptic.com/products/spy-crusher-elite-eco-black-ll-clear-snow-goggles?variant=67972390551859
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/api/collect
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/api/collect
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/web-pixels@517eed15w99d63b05pbbd1414fm5ce255dd/app/web-pixel-2899771699@a3321ca85cf5aaf6b57585fcd8d67b3a~2/pixel.modern.js
+  error: Failed to load resource: net::ERR_FAILED  https://www.spyoptic.com/.well-known/shopify/monorail/unstable/produce_batch
+
+--- Figma spec check (one-item)
+SPEC 1440x900 · panel 375 · ok 125 · same 2 · flagged 6 · note 1 · DIFF 3
+  items: CRUSHER ELITE ECO · bundle: - · total $60
+  DIFF    free shipping · line                           design present                live missing
+  DIFF    line item 1 · top (prompt 72 + 14 + gap 8)     design 94                     live 199
+  flagged line item 1 model · colour                     design #a2a2a2                live #767676   [AA grey #767676 instead of #A2A2A2]
+  same    line item 1 stepper · border                   design 1.2px #dee2e9          live 1px #dee2e9   [CSS says 1.2px, Chrome paints borders in whole pixels]
+  note    bundle box · shown                             design yes (frame)            live not for this cart   [no accessory rule matches these products]
+  DIFF    YMAL card · height                             design 208-218                live 233
+  flagged YMAL card colour · colour                      design #a2a2a2                live #767676   [AA grey #767676 instead of #A2A2A2]
+  flagged YMAL card button · border                      design 1px #ed773b            live 1px #f27e37   [palette color3 instead of #ED773B]
+  same    YMAL card button · fill                        design none                   live #ffffff   [filled with the card colour]
+  flagged YMAL card button · colour                      design #ed773b                live #f27e37   [palette color3 instead of #ED773B]
+  flagged checkout button · fill                         design #ed773b                live #f27e37   [palette color3 instead of #ED773B]
+  flagged trust row · copy                               design Lifetime warranty · Pay in installment · Easy return live Lifetime warranty · Pay in installments · Easy returns   [copy typo fixed]
+--- Figma spec check (added)
+SPEC 1440x900 · panel 375 · ok 143 · same 2 · flagged 6 · note 1 · DIFF 10
+  items: , CRUSHER ELITE ECO · bundle: - · total $180
+  DIFF    free shipping · line                           design present                live missing
+  DIFF    line item 1 · price format                     design $200                   live FREE Original price $35
+  DIFF    line item 1 · top (prompt 72 + 14 + gap 8)     design 94                     live 233
+  DIFF    line item 1 · divider under                    design 1px #dee2e9            live none
+  DIFF    line item 1 · image fit                        design cover                  live contain
+  DIFF    line item 1 model · element                    design present                live missing
+  DIFF    line item 2 · divider under                    design none (last item)       live 1px #dee2e9
+  flagged line item 2 model · colour                     design #a2a2a2                live #767676   [AA grey #767676 instead of #A2A2A2]
+  same    line item 2 stepper · border                   design 1.2px #dee2e9          live 1px #dee2e9   [CSS says 1.2px, Chrome paints borders in whole pixels]
+  DIFF    line item 2 · top                              design 199                    live 128
+  note    bundle box · shown                             design yes (frame)            live not for this cart   [no accessory rule matches these products]
+  DIFF    YMAL card · height                             design 208-218                live 233
+  flagged YMAL card colour · colour                      design #a2a2a2                live #767676   [AA grey #767676 instead of #A2A2A2]
+  flagged YMAL card button · border                      design 1px #ed773b            live 1px #f27e37   [palette color3 instead of #ED773B]
+  same    YMAL card button · fill                        design none                   live #ffffff   [filled with the card colour]
+  flagged YMAL card button · colour                      design #ed773b                live #f27e37   [palette color3 instead of #ED773B]
+  DIFF    total amount · right edge                      design 359                    live 316.3
+  flagged checkout button · fill                         design #ed773b                live #f27e37   [palette color3 instead of #ED773B]
+  flagged trust row · copy                               design Lifetime warranty · Pay in installment · Easy return live Lifetime warranty · Pay in installments · Easy returns   [copy typo fixed]
+
+notes:
+  entry 200
+  theme: 191350997299 Preview - free hat mini cart (9 Dec)
+  cart cleared 200
+  entry: Rebuy took over 5s after the DOM · smart cart 41337
+  pdp 200
+  Rebuy took over 9s after the PDP's DOM
+  smart cart 41337 · tap script hooked true
+    ATC button: 996,587 388x52 top=SPAN.add-to-cart__added disabled=false
+  atc: done (ok) · bar progress $90 away · lines 1 · total Total : Cart total $60 @[768,24]
+  plus-to-2: done (ok) · bar progress $30 away · lines 1 · total Total : Cart total $120 @[768,24]
+  plus-to-3: done (ok) · bar unlocked Unlocked · lines 1 · total Total : Cart total $180 @[768,24]
+  add-hat: done (ok) · bar added Added · lines 2 · total Total : You're saving $35 Cart total $180 Full price $215 @[768,24]
+  shopify cart after + ADD: {"total":18000,"lines":["Orange Camo Trucker Hat x1 0/3500 Rebuy Tiered Progress Bar","Crusher Elite Eco Black LL Clear - Black / LL Clear x3 18000/18000 "]}
+  minus-to-2: done (ok) · bar progress $30 away · lines 1 · total Total : Cart total $120 @[768,24]
+  minus-to-1: done (ok) · bar progress $90 away · lines 1 · total Total : Cart total $60 @[768,24]
+  remove-last: done (ok) · bar progress $150 away · lines 0 · total none
+  close: done (ok) · bar progress $150 away · lines 0 · total none
+  reopen: done (ok) · bar progress $150 away · lines 0 · total none

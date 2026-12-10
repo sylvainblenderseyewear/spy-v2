@@ -55,6 +55,11 @@ function claim() {
   // Only one engine may auto-open after an add, or the cart opens twice.
   document.querySelector('cart-drawer-component')?.removeAttribute('auto-open');
   customElements.whenDefined('theme-drawer').then(redirectThemeDrawer);
+
+  // A shopper who added before Rebuy started is looking at the theme drawer, which
+  // has no free-gift bar. Show the same cart in Smart Cart; the rebuy:smartcart.show
+  // listener below closes the drawer.
+  if (document.querySelector('theme-drawer#cart-drawer[open]')) window.Rebuy.SmartCart.show();
   return true;
 }
 
