@@ -9,6 +9,7 @@
   @param {string} [class] - custom class for the quantity selector, optional
   @param {boolean} [can_update_quantity] - whether the quantity can be updated, defaults to true
   @param {number} [min] - override the minimum quantity (e.g., 0 for quick order list)
+  @param {boolean} [fixed] - cart lines only: the quantity shows but can't change (a free gift). Unlike can_update_quantity: false, the input still posts with the cart form, so updates[] keeps its line order
   @param {block} [block] - The block object, used for Shopify editor attributes.
   @param {string} [wrapper_class] - Extra class for the wrapper, used to scope block-level CSS variable overrides so surface-level styles (e.g. quick-add modal) can override them.
   @param {string} [label] - Name for the input, e.g. "Quantity, <cart line title>". Defaults to "Quantity".
@@ -29,6 +30,11 @@
     assign min_quantity = min
   else
     assign min_quantity = variant.quantity_rule.min | default: 1
+  endif
+
+  # Fixed: min = max = the cart quantity, so the cart selector turns both buttons off itself
+  if fixed and in_cart_quantity
+    assign min_quantity = in_cart_quantity
   endif
 %}
 
@@ -76,7 +82,10 @@
       {% if line_index %}
         data-cart-line="{{ line_index | plus: 1 }}"
       {% endif %}
-      {% if variant.quantity_rule.max %}
+      {% if fixed and in_cart_quantity %}
+        max="{{ in_cart_quantity }}"
+        readonly
+      {% elsif variant.quantity_rule.max %}
         max="{{ variant.quantity_rule.max }}"
       {% endif %}
       step="{{ variant.quantity_rule.increment | default: 1 }}"

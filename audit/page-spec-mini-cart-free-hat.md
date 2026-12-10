@@ -273,8 +273,9 @@ Notes from the setup:
    settings and must print `same` for progress-bar, cart-items and cart-subtotal. Rebuy re-formats
    each component inside `cart.template`, so that copy shows `same (reformatted)`.
 3. At one moment: enable the copy (this turns 38089 off) **and** switch off widget 322805.
-   Until then, preview 41337 only on theme 191350997299: on main and live the widget still adds its
-   own hat, even next to the progress bar's hat (9.13).
+   Until then, preview 41337 on main (since 9.15 the widget stays off in a browser that previews a
+   cart copy) or on theme 191350997299. On live the widget still adds its own hat, even next to the
+   progress bar's hat (9.13), until a copy of main goes live.
 4. Rollback: enable 38089 again and switch the widget back on.
 
 ### 9.6 What differs from the Figma, on purpose
@@ -735,3 +736,81 @@ carts can keep such a hat too. Rebuy draws its normal −/+ on a widget gift (no
   `− 1 +`, minus on, no property class.
 - **Saved Dec 10, 12:57 PM PT** (20:57:03 UTC), cart-items only: `saved-templates.mjs` all `same`;
   the copy is still off; 38089 untouched.
+
+### 9.14 Shopper test in Goran's Chrome (10 Dec, about 1:30–2:00 PM PT)
+
+Preview theme 191350997299 with copy 41337, desktop 1920 wide, real clicks. The cart was empty before
+and is empty after.
+
+**Open issues**
+1. **The full cart page (`/cart`) does not guard the hat.** The theme's cart page has no free-hat
+   logic, and Rebuy's bar logic does not act there.
+   - Cart dropped under $150 on that page (goggles 3 → 2, $120): the hat stayed at $35, total $155.
+     A shopper can check out with it.
+   - The hat's quantity box offers 1–10. Picking 2 split the line: one hat $0 (Free Gift), one at
+     $35, total $215. Rebuy took the extra hat out only after the next page opened.
+2. **Before Rebuy is ready, the bag opens the theme drawer.** Rebuy's script starts at the page's load
+   event and was ready about 12 s (PDP) to 20 s (home) after the page opened. Until then the theme
+   drawer is the cart: "You unlocked Free Shipping!" at the top, no hat bar, and the hat line has a
+   working + and an editable quantity. When Rebuy is ready it closes that drawer and opens its own
+   cart with the same lines (checked).
+3. **Small, keyboard and screen reader:**
+   - The hat line is first in the list markup but shows last (CSS `order: 1`), so Tab and screen
+     readers reach it before the products.
+   - The first Tab in the open cart jumps to the accessiBe widget at the top of the page (accessiBe
+     takes the first Tab on every page). After that, Tab stays in the cart and loops from Checkout
+     back to Close.
+   - The items list is a Tab stop itself (`tabindex="0"` on the `ul`): Rebuy's stock markup, also on
+     the live cart.
+
+**Fix idea for 1 and 2 (theme only):** on `/cart` and in the theme drawer, show the free hat's quantity
+as a fixed 1 (remove still works), and take the hat out when the cart drops under the tier's amount,
+as Rebuy does in the mini cart. Not done; waits for Goran.
+
+**Passed:** exactly $150 → Unlocked + ADD; + ADD → FREE GIFT line with − 1 + (minus on, + off),
+"You're saving $35", total $150 ~~$185~~; hat minus → Unlocked + ADD again, and re-adding works;
+dropping under $150 in the mini cart takes the hat out; a suggestion card's + ADD shows "ADDING…";
+$60 → $120 → $180 reads "$90 away" → "$30 away" → Unlocked; an add before Rebuy was ready ended in
+the Rebuy cart; the bag icon puts focus on Close; Esc, X and an outside click close the cart and
+focus goes back to the bag; nothing covers the Checkout button; a full PDP load had no console
+errors and no failed requests (600 checked).
+
+**Not a bug:** once the sunglasses' minus seemed to take out the hat. The browser tool's element
+finder had picked the hat's button. A real click on the sunglasses' minus sent the sunglasses' line
+key (network log), and then Rebuy took the hat out under $150, as it should.
+
+**Not covered here:** phone size (the Chrome window would not resize). The phone lab run in 9.13
+covers it.
+
+**Main through the admin's Preview button (Goran, about 2:15 PM PT):** "the free hat is added
+automatically, with no + or − and a different style". Seen again in his Chrome on spy-v2/main:
+- The admin's Preview opens only the theme. Rebuy's preview mode for 41337 was still on in that
+  browser, even in a new tab, so main showed the new cart and the old widget together.
+- At $150 the widget 322805 put its own hat in (`_widget_id` 322805, $0). The line reads FREE GIFT /
+  FREE $35, but Rebuy's normal −/+ on it is hidden by the 11e8b27 rule, so it has no box. Our − 1 +
+  box is only on the progress bar's hat.
+- Expected until step 3 of 9.5. His cart was put back as it was (Boundless ×4, $120).
+
+### 9.15 Main ready for the test (10 Dec, afternoon)
+
+Goran: "make the main theme perfectly for my test." Three theme changes, so spy-v2/main acts like the
+preview theme in a browser that previews 41337, and the issues of 9.14 are closed:
+1. **Old widget off while previewing a cart copy** (`layout/theme.liquid`). Rebuy keeps its cart
+   preview in the cookie `_rpreview_smart_cart` (seen: `41337`, plus `_rpreview_smart_cart_version=2`),
+   in every tab. An inline script right after the widget's div removes the div when that cookie is
+   there, long before Rebuy starts (Rebuy loads at the page's load event). Shoppers never have the
+   cookie, so they keep the widget until step 3 of 9.5. Rebuy's admin Preview button (cart only, on the
+   live theme) also works once a copy of main is live.
+2. **The free gift's quantity is fixed** (`snippets/cart-products.liquid`, `snippets/quantity-selector.liquid`)
+   for a line with `_tier`, or with an `_attribution` of "Tiered Progress Bar" or "Gift with Purchase".
+   - /cart: the box offers only the line's quantity, with no caret.
+   - Theme drawer: the input gets `min` = `max` = the quantity and `readonly`, so the theme's cart
+     selector turns − and + off itself (it resets a server `disabled` on every update anyway).
+   - Not `disabled`: Checkout posts `#cart-form`, and a disabled box is left out of the post, so every
+     later `updates[]` value would land on the wrong line.
+   - Remove still works.
+3. **A paid gift leaves** (`assets/spy-free-gift-guard.js`, module). On /cart, and in the theme drawer
+   before Rebuy owns the cart, a progress-bar gift line that costs money (its discount stopped) is taken
+   out with `/cart/update.js`. This runs after each theme cart change and when /cart opens. The theme's
+   own `CartLinesUpdateEvent` then refreshes the cart lists and the bag count. Where Rebuy owns the cart,
+   Rebuy does this itself.

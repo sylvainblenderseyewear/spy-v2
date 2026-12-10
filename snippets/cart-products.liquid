@@ -394,6 +394,14 @@
                   {% assign can_update_quantity = item.instructions.can_update_quantity
                     | default: true, allow_false: true
                   %}
+                  {%- liquid
+                    # Rebuy's free gift (progress bar or gift widget) is one per order: its quantity stays fixed
+                    assign gift_source = item.properties['_attribution'] | default: '' | downcase
+                    assign fixed_quantity = false
+                    if item.properties['_tier'] != blank or gift_source contains 'tiered progress bar' or gift_source contains 'gift with purchase'
+                      assign fixed_quantity = true
+                    endif
+                  -%}
                   {%- comment -%}
                     Source labels the two controls above them, in 12px grey caps.
                     Aria-hidden: the picker and the remove button carry their own labels.
@@ -421,12 +429,19 @@
                         through onQuantitySelect; the ref keeps error rollback working.
                       {%- endcomment -%}
                       {%- liquid
+                        assign select_min = 1
                         assign select_max = qty_max
                         if item.quantity > select_max
                           assign select_max = item.quantity
                         endif
                         if item.variant.quantity_rule.max and item.variant.quantity_rule.max < select_max
                           assign select_max = item.variant.quantity_rule.max
+                        endif
+                        # A free gift offers only its own quantity. Not disabled: a disabled
+                        # box skips the form post and moves every later updates[] up one line
+                        if fixed_quantity
+                          assign select_min = item.quantity
+                          assign select_max = item.quantity
                         endif
                       -%}
                       <div class="relative w-full" ref="quantitySelectors[]">
@@ -440,12 +455,14 @@
                             disabled
                           {% endif %}
                         >
-                          {%- for n in (1..select_max) -%}
+                          {%- for n in (select_min..select_max) -%}
                             <option value="{{ n }}"{% if n == item.quantity %} selected{% endif %}>{{ n }}</option>
                           {%- endfor -%}
                         </select>
-                        {%- comment -%} Source draws a small grey caret at the right edge {%- endcomment -%}
-                        <svg class="absolute right-0 top-1/2 -translate-y-1/2 size-[13px] max-w-none pointer-events-none text-spy-gray" aria-hidden="true" focusable="false" viewBox="0 0 26 26"><path fill="currentColor" d="M4 9h18l-9 9z"/></svg>
+                        {%- comment -%} Source draws a small grey caret at the right edge (none on a fixed gift) {%- endcomment -%}
+                        {%- unless fixed_quantity -%}
+                          <svg class="absolute right-0 top-1/2 -translate-y-1/2 size-[13px] max-w-none pointer-events-none text-spy-gray" aria-hidden="true" focusable="false" viewBox="0 0 26 26"><path fill="currentColor" d="M4 9h18l-9 9z"/></svg>
+                        {%- endunless -%}
                       </div>
                     {%- elsif context == 'drawer' and settings.cart_drawer_quantity_editable != true -%}
                       <div class="cart-items__quantity-static [grid-area:quantity] justify-self-end [display:flex] gap-[2px] items-baseline text-[13px] leading-[18.2px] text-spy-ink whitespace-nowrap">
@@ -472,6 +489,7 @@
                         class: qty_class,
                         wrapper_class: qty_wrapper_class,
                         can_update_quantity: can_update_quantity,
+                        fixed: fixed_quantity,
                         label: qty_label
                       %}
                     {%- endif -%}

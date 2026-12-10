@@ -244,6 +244,8 @@
     {% render 'spy-rebuy-widget-templates' %}
     {% comment %} Free gift on the cart's progress bar: Rebuy waits for + ADD (spec mini-cart-free-hat §9.9) {% endcomment %}
     <script src="{{ 'spy-free-gift-tap.js' | asset_url }}" defer></script>
+    {% comment %} The same gift on /cart and in the theme drawer: a gift that lost its discount leaves {% endcomment %}
+    <script src="{{ 'spy-free-gift-guard.js' | asset_url }}" type="module"></script>
 
     {% render 'search-modal' %}
     {% comment %} Rebuy Smart Search: model names on tiles, and which engine draws /search {% endcomment %}
@@ -367,7 +369,17 @@
     </script>
 <!-- Accessibe End -->
 <!-- Widget : Gift with Purchase -->
-<div data-rebuy-id="322805"></div>
+<div data-rebuy-id="322805" data-spy-old-gift-widget></div>
+{%- comment -%}
+  A browser that previews a Rebuy cart copy (?preview_smart_cart= sets this cookie) gets that
+  copy's free-hat bar, so the old gift widget stays off there. Shoppers never have the cookie.
+  Spec: audit/page-spec-mini-cart-free-hat.md §9.15
+{%- endcomment -%}
+<script>
+  if (/(?:^|;\s*)_rpreview_smart_cart=/.test(document.cookie)) {
+    document.querySelector('[data-spy-old-gift-widget]')?.remove();
+  }
+</script>
 <!-- End Widget : Gift with Purchase -->
   </body>
 </html>
