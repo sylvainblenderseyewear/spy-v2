@@ -8,7 +8,9 @@
        hb = the hat tier, its product, the amounts (cents) and whether the hat is in.
        added needs the tier too: under the threshold the hat line is on its way out.
        A hat line marked by its minus (spyLeaving, cart-items.html) is on its way out too:
-       the bar opens at the tap, and + ADD waits until Rebuy has taken the hat out. -->
+       the bar opens at the tap, and + ADD waits until Rebuy has taken the hat out.
+       A free hat that came another way counts as added too (the old gift widget 322805,
+       while it still runs): no + ADD, so nobody gets a second free hat. -->
   <template
     v-for="hb in [((pb, tier) => tier ? {
       tier: tier,
@@ -16,7 +18,9 @@
       min: getTierMinimum(tier),
       have: Math.max(0, progressBarSubtotal() - getTierExclusionTotal(tier)),
       done: progressTierReached(tier),
-      added: progressTierReached(tier) && items().some((i) => isGiftItem(i) && String(i.properties._tier) === String(tier.id) && !i.spyLeaving),
+      added: progressTierReached(tier) && items().some((i) => !i.spyLeaving && (isGiftItem(i)
+        ? String(i.properties._tier) === String(tier.id)
+        : String(i.product_id) === String(tier.products[0].id) && Number(itemPrice(i)) === 0)),
       leaving: items().some((i) => isGiftItem(i) && String(i.properties._tier) === String(tier.id) && i.spyLeaving),
       offer: getEarnedProducts(pb).find((p) => String(p.tier) === String(tier.id))
     } : null)(progressBar, (progressBar.tiers || []).find((t) => t.type === 'product' && t.products && t.products.length))]"

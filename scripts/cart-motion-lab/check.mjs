@@ -1,5 +1,5 @@
 // Pass/fail for the mini-cart review of 9 Dec (audit/mini-cart-review-2026-12-09.md) and the
-// hat's way out (10 Dec: a bin, then the Figma's − 1 + box), read from one lab run: node scripts/cart-motion-lab/check.mjs [path/to/log.json]
+// hat's way out (10 Dec: a bin, then the Figma's − 1 + box; C16 = the old widget's $35 hat), read from one lab run: node scripts/cart-motion-lab/check.mjs [path/to/log.json]
 // Exit code 1 when a check fails. Default log: %TEMP%/spy-cart-motion-lab/desktop/log.json
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -32,8 +32,10 @@ const total = (s) => {
   const m = String(s?.total || '').match(/Cart total \$([\d,.]+)/);
   return m ? Number(m[1].replace(/,/g, '')) : null;
 };
-const snaps = lab.snaps.map(({ t, s }) => ({ t, s, lines: (s?.lines || []).map(parseLine) }));
 const mark = (name) => lab.marks.find((m) => m.name === name);
+// The old widget's $35 hat (last step, C16) is meant to look like a paid line: C1–C15 stop before it
+const staleAt = mark('stale-hat')?.t ?? Infinity;
+const snaps = lab.snaps.filter(({ t }) => t < staleAt).map(({ t, s }) => ({ t, s, lines: (s?.lines || []).map(parseLine) }));
 const windowOf = (name) => {
   const m = mark(name);
   if (!m) return null;
@@ -251,6 +253,15 @@ check('C15', '+ ADD brings the hat back after the minus', () => {
   const hats = hatsIn(n);
   const bar = after('re-add-hat')?.after?.bar?.state;
   return hats.length === 1 && hats[0] === 1 && bar === 'added' ? { ok: true } : { ok: false, why: `${n || 'no cart read'} · bar ${bar}` };
+});
+
+check('C16', 'a $35 hat left by the old gift widget has the − 1 + box, and its minus takes it out', () => {
+  const s = log.stale;
+  if (!s) return { ok: true, skip: true, why: 'no stale-hat step (STALE=0 or an older lab)' };
+  if (!s.lines) return { ok: false, why: 'the hat line never showed' };
+  if (!s.shown || !s.enabled) return { ok: false, why: `− 1 + ${s.shown ? 'shown' : 'hidden'}, minus ${s.enabled ? 'on' : 'off'} · ${s.price}` };
+  const hats = Array.isArray(s.cart?.lines) ? s.cart.lines.filter((l) => l.startsWith(HAT)).length : null;
+  return s.left === 0 && hats === 0 ? { ok: true, why: s.price } : { ok: false, why: `after the minus: ${s.left} line(s) drawn · Shopify cart ${JSON.stringify(s.cart).slice(0, 140)}` };
 });
 
 // ── The usual steps still work ────────────────────────────────────────

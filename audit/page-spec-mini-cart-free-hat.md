@@ -273,6 +273,8 @@ Notes from the setup:
    settings and must print `same` for progress-bar, cart-items and cart-subtotal. Rebuy re-formats
    each component inside `cart.template`, so that copy shows `same (reformatted)`.
 3. At one moment: enable the copy (this turns 38089 off) **and** switch off widget 322805.
+   Until then, preview 41337 only on theme 191350997299: on main and live the widget still adds its
+   own hat, even next to the progress bar's hat (9.13).
 4. Rollback: enable 38089 again and switch the widget back on.
 
 ### 9.6 What differs from the Figma, on purpose
@@ -677,3 +679,59 @@ fill share, hat photo, DIN for Barlow) plus the grey +. The − 1 + box sits whe
 (top 54 vs 53.5, 30 high) and the column is 70–71 high (DIN's 12px label line is 15, Barlow's 14).
 The text inside each line box sits 2–3 px higher than the Figma's Barlow: the same font swap as the
 other cart lines since October.
+
+### 9.13 The old widget's hat (10 Dec, afternoon)
+
+**Seen** (Goran's screenshot, about 12:20 PM PT): a cart at $161 with a FREE GIFT hat line that had no
+− 1 + box, while the bar said "You unlocked a FREE Trucker Hat!", Unlocked, with + ADD.
+
+**Cause:** that page still ran the live gift widget 322805. Its div is in `layout/theme.liquid` on the
+GitHub theme spy-v2/main (188282798387) and on live. Only the preview theme 191350997299 leaves it out.
+Since e47f73e, main also has the new cart CSS and the tap script, so 41337 looks right there.
+- The widget adds its own hat: $0 by its Function, `_attribution` "Rebuy Gift with Purchase",
+  `_widget_id` 322805, no `_tier`.
+- The bar only counted a hat with the tier's `_tier`, so it offered + ADD, which would put a second
+  free hat in the cart.
+- The line has no box because Rebuy draws its normal −/+ on a widget gift, and the October live fix
+  11e8b27 (Noibu #75, #194) hides them: the widget puts the gift straight back.
+
+**Fixed** (`progress-bar.html` only): `added` also counts a $0 line of the tier's hat product, wherever
+it came from. With the widget's hat in the cart, the bar reads "FREE Hat added to your cart" / Added and
+shows no + ADD. The tap script is unchanged: it keeps the tier declined while no `_tier` line is in the
+cart, so the progress bar never adds a second hat either.
+
+**Not changed:** the widget's hat line keeps no box. A box with both buttons off was tried in
+`cart-items.html`, but the 11e8b27 rule hid it too. Showing it would need a theme CSS change that also
+reaches the live cart's October template, for two dead buttons, so it was reverted. The case ends when
+the widget goes off (9.5 step 3).
+
+**Also seen** (Goran's Chrome on main, 12:38 PM PT): the widget adds its hat on page load even when the
+progress bar's hat is already in the cart, so that cart had two free hats. Nothing in the cart
+templates can stop the widget. So: preview only on 191350997299, and step 3 of 9.5 stays "at one
+moment".
+
+| Run | Result |
+|---|---|
+| main 188282798387 (widget on), desktop, PATCH=1 | at $180 the widget's hat came in and the bar said Added, no + ADD; the Shopify cart held one hat ("Rebuy Gift with Purchase", 0 of 3500); at $120 the widget took it out and the bar went back to "$30 away" |
+| preview 191350997299, desktop, as saved | all pass: + ADD busy at +55 ms, Added at +1347 ms; the minus answered at +85 ms; shift + ADD 0.012, minus 0.000, drop 0.011. The last 3 steps stayed at $120 (rate limit, as in 9.12) |
+| preview 191350997299, phone, as saved | first try: the store's bot check (429) stopped it at the first page load. After 20 quiet minutes (both templates saved by then): all pass, C16 included: + ADD busy at +71 ms; the minus answered at +69 ms; shift 0.073 / 0.002 / 0.073; C7 hand-over OK; the $35 widget hat showed − 1 +, its minus took it out (Shopify cart: goggles only) |
+
+**Saved Dec 10, 12:37 PM PT** (20:37:21 UTC) into copy 41337, one template: `saved-templates.mjs`
+prints `same` for all three; the copy is still off; live cart 38089 untouched (on, last changed 19 Oct).
+
+**The widget's hat left behind** (Goran's phone screenshot, about 12:50 PM PT): on the preview theme the
+cart held only the widget's hat, now $35 (`_widget_id` 322805, under $150), with no − 1 + box and no bin,
+so it could not be taken out. No widget runs on that theme to remove it, and after the switch real
+carts can keep such a hat too. Rebuy draws its normal −/+ on a widget gift (no bin then), and the
+11e8b27 rule hides them.
+- **Fixed** (`cart-items.html`): a gift-widget line that costs money gets no property classes, so
+  the 11e8b27 rule leaves its − 1 + alone. It reads as a normal $35 line: minus takes it out, + buys
+  another. A $0 widget hat keeps the class, so its dead buttons stay hidden. Only that rule uses the
+  property classes (checked in all theme CSS and JS).
+- **Lab:** a new last step puts a $35 widget hat in by hand (the widget's own properties), checks
+  the box is shown with the minus on, taps it and reads the cart (C16; `STALE=0` skips it). C1–C15
+  stop before that step, as the hat is meant to look paid there.
+- **Seen in Goran's Chrome** (preview theme, his own cart, nothing pressed): the $35 hat line shows
+  `− 1 +`, minus on, no property class.
+- **Saved Dec 10, 12:57 PM PT** (20:57:03 UTC), cart-items only: `saved-templates.mjs` all `same`;
+  the copy is still off; 38089 untouched.

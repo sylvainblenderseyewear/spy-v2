@@ -405,6 +405,38 @@ try {
     await act('close', () => page.click('#rebuy-cart .rebuy-cart__flyout-close', { timeout: 10000 }), 1500);
     await act('reopen', () => page.evaluate(() => window.Rebuy.SmartCart.show()), 2500);
   }
+
+  // 10. A hat left by the old gift widget 322805 (Goran, 10 Dec): the widget doesn't run on the
+  // preview theme, so its hat stays at $35. It must have a way out. Put in by hand with the
+  // widget's own properties; STALE=0 skips it.
+  if (process.env.STALE !== '0') {
+    await page.waitForTimeout(6000); // a pause: the store answers 429 to a burst of cart calls
+    await act(
+      'stale-hat',
+      () =>
+        page.evaluate(() =>
+          fetch('/cart/add.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items: [{ id: 68141858521395, quantity: 1, properties: { _attribution: 'Rebuy Gift with Purchase', _source: 'Rebuy', _widget_id: '322805' } }] }),
+          }).then(() => window.Rebuy.SmartCart.show())
+        ),
+      9000
+    );
+    const staleLine = page.locator('#rebuy-cart ul[data-smartcart-items] > li', { hasText: 'Orange Camo Trucker Hat' }).filter({ hasNot: page.locator('.spy-mc-item__gift-label') });
+    const staleMinus = staleLine.locator('.rebuy-cart__flyout-item-quantity-widget button').first();
+    log.stale = {
+      lines: await staleLine.count(),
+      price: (await staleLine.first().innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 90),
+      shown: await staleMinus.isVisible().catch(() => false),
+      enabled: await staleMinus.isEnabled().catch(() => false),
+    };
+    await shot('7-stale-hat');
+    if (log.stale.shown && log.stale.enabled) await act('stale-minus', () => (PHONE ? staleMinus.tap({ timeout: 10000 }) : staleMinus.click({ timeout: 10000 })), 9000);
+    log.stale.left = await staleLine.count();
+    log.stale.cart = await cartNow().catch((e) => ({ error: String(e).slice(0, 80) }));
+    note(`stale hat: ${JSON.stringify(log.stale)}`);
+  }
 } catch (e) {
   note(`STOPPED: ${String(e).split('\n')[0]}`);
 } finally {

@@ -6,12 +6,16 @@
     tabindex="0"
     role="list"
   >
+    <!-- A gift-widget gift that costs money (cart under $150, or the widget is off) is a normal
+         line: it gets no property classes, so the rule that hides the widget gift's dead −/+
+         (src/rebuy.css, 11e8b27) leaves them, and the shopper can take it out. -->
     <li
       class="rebuy-cart__flyout-item spy-mc-item"
       v-for="(item, index) in items()"
       v-if="!isHiddenItem(item)"
       :key="getLineItemKey(item, index)"
-      v-bind:class="[ 'product-' + item.handle, itemProductTagsClasses(item), itemPropertyClasses(item) ]"
+      v-bind:class="[ 'product-' + item.handle, itemProductTagsClasses(item),
+        String((item.properties || {})._attribution).toLowerCase().indexOf('gift with purchase') >= 0 && Number(itemPrice(item)) > 0 ? '' : itemPropertyClasses(item) ]"
       aria-label="product"
       role="listitem"
     >
