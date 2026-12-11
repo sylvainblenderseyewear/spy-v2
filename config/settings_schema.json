@@ -1922,6 +1922,13 @@
         "label": "Empty-cart tabs widget ID",
         "info": "The Rebuy tabbed widget with the best sellers of an empty cart. Same colour-over-model name. Empty uses Rebuy's own rows.",
         "default": "315471"
+      },
+      {
+        "type": "text",
+        "id": "rebuy_free_gift_tier",
+        "label": "Free gift tier (progress bar)",
+        "info": "tierId:productId of the progress bar's free gift, as in Rebuy's declined-gift cookie. With it, a first-time visitor whose cart is already over the amount gets + ADD, not the gift added by itself. Empty: only visitors who saw the bar on an earlier page get + ADD.",
+        "default": "aec571e3-ef32-4292-9c09-b503a5263583:15518435705139"
       }
     ]
   },

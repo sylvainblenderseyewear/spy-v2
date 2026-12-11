@@ -11,7 +11,8 @@
   A gift that IS in the cart is never on the list: Rebuy would take a "declined" gift out.
 
   The check runs right before Rebuy decides (it wraps SmartCart.updateFreeProducts), on
-  Rebuy's cart events, and once before Rebuy starts. It never adds or removes cart lines.
+  Rebuy's cart events, and once before Rebuy starts (tiers from the last page, or the theme
+  setting rebuy_free_gift_tier on a first visit). It never adds or removes cart lines.
   It also marks + ADD busy from the tap until Rebuy's answer.
   If Rebuy changes these internals, nothing breaks: Rebuy just adds the gift by itself again.
   Does nothing while the cart has no product tier. Spec: audit/page-spec-mini-cart-free-hat.md §9.9
@@ -20,6 +21,15 @@
   const COOKIE = '_rdeclinedgifts';
   const SEEN = 'spy-gift-tiers'; // product tiers seen on the last page, for the check before Rebuy starts
   const DAYS = 30; // longer than a Shopify cart lives, so a stored cart never gets the gift by itself
+
+  // A first-time visitor has no tiers seen yet. The theme setting rebuy_free_gift_tier comes on
+  // the script tag as "tierId:productId,...", the same shape as Rebuy's cookie (read it now:
+  // currentScript is only set while this file first runs)
+  const fromSetting = String(document.currentScript?.dataset.freeGiftTiers || '')
+    .split(',')
+    .map((pair) => pair.trim().split(':'))
+    .filter(([tier, product]) => tier && product)
+    .map(([tier, product]) => ({ tier, product }));
 
   const readMarks = () => {
     const match = document.cookie.match(/(?:^|;\s*)_rdeclinedgifts=([^;]*)/);
@@ -107,13 +117,14 @@
     setTimeout(() => button.removeAttribute('aria-busy'), BUSY_MS);
   });
 
-  // Before Rebuy starts: check the cart once with the tiers seen on the last page, so a
-  // shopper who comes back with a cart over the threshold isn't given the gift by itself
+  // Before Rebuy starts: check the cart once with the tiers seen on the last page (or the theme
+  // setting on a first visit), so a cart already over the threshold isn't given the gift by itself
   let seen = [];
   try {
     seen = JSON.parse(localStorage.getItem(SEEN) || '[]');
   } catch {}
-  if (!Array.isArray(seen) || !seen.length) return;
+  if (!Array.isArray(seen) || !seen.length) seen = fromSetting;
+  if (!seen.length) return;
   fetch(`${window.Shopify?.routes?.root || '/'}cart.js`, { credentials: 'same-origin' })
     .then((res) => (res.ok ? res.json() : null))
     .then((cart) => {

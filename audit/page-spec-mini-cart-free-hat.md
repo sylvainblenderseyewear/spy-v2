@@ -819,3 +819,64 @@ preview theme in a browser that previews 41337, and the issues of 9.14 are close
    page opens, before Rebuy starts. Seen right after the first push: Goran's cart still held the hat
    the widget had added minutes before (`_widget_id` 322805, $0), with no − 1 + box and nothing left
    to take it out. Shoppers keep the widget, so this never runs for them.
+
+**Pushed** d7c97b6 (1–3) and 08a78f6 (4) to main, Dec 10 PT. **Tested on spy-v2/main in Goran's Chrome**
+(preview cookie on):
+- The widget's div is gone, and his leftover widget hat left at 7.7–9.6 s (this preview page parses
+  slowly; DOMContentLoaded 6.2 s).
+- At $180 the bar showed "You unlocked a FREE Trucker Hat!" with + ADD; nothing came in by itself.
+  + ADD gave the FREE GIFT line with − 1 + (minus on, + off); its minus took it out again.
+- /cart: the hat's box offered only "1", with no caret. Boundless 6 → 4 ($120): at +2 s the hat
+  showed $35 (total $155); by +7 s it was gone, with total $120.00 and a bag count of 4, and no page reload.
+- Theme drawer at 13.9 s (before Rebuy): hat input value 1, min 1, max 1, read-only, not disabled;
+  − and + off; Boundless − and + on.
+- No console errors on a full load.
+- Headless shopper, no cookie: the widget's div stays.
+- Cart left at Boundless Black ×6, no hat.
+
+### 9.16 Go-live (Dec 10, ~3:30 PM PT)
+
+Goran: "go live", then "I have loged in cli continue your work and you can control the browser".
+
+**Theme**, pushed to live "PROD - Video Update - 11/18." (190738235699) at 23:33 UTC with
+`--nodelete --allow-live`. The 8 files were built from live's own files, plus only the free-hat changes.
+- New files: `spy-free-gift-tap.js` and `spy-free-gift-guard.js`.
+- `layout/theme.liquid`: the 2 script tags, and the widget div with its preview check.
+- `snippets/cart-products.liquid` and `quantity-selector.liquid`: the fixed gift quantity. Live still
+  has the 18 Nov markup, with no quantity labels; the hunks were applied to that.
+- `spy-cart-handoff.js`: the hand-over line.
+- `spy-rebuy.css`: main's file. Live was exactly main@e47f73e~1, so 42 rules were added and none removed.
+- `tailwind.css`: live's file with one token, `--color-spy-mc-track:#e5e5e5`, after `--color-spy-mc-band`.
+- Checks: a pull-back gave 8/8 equal. Shopper check with the old cart still on: no Liquid errors, the
+  widget still added its hat, and /cart showed that hat with a one-option box.
+- Backup and rollback: `C:\spy-backups\live-2026-12-10-free-hat\` (README inside).
+
+**Rebuy:**
+- 23:37:13 UTC: Smart Cart list → "SPY mini-cart (free hat)" ⋮ → Enable → "Yes, enable Cart".
+  The API then showed 41337 enabled and 38089 off.
+- 23:38:49 UTC: Widgets → Gift with Purchase 322805 → Edit → Live Mode off → Save → Save Changes.
+  The list shows "Offline"; `isDraft` stays false.
+
+**Rebuy's storefront config lags.** Shoppers get Rebuy's setup from `cdn.rebuyengine.com/onsite/js/rebuy.js?shop=…`
+(`x-rebuy-config: stitched`, `x-rebuy-loader-cache: HIT age=…`, rebuilt about every 5 minutes). It embeds
+the active cart's whole settings (`"smart_cart":{"id":38089,…}`) and a `cache_key`. Every cached settings
+URL hangs on that key and is immutable.
+- 20 minutes after the switch it still held 38089 and key `1796936223`. That key is 20:57:03 UTC, the
+  cart-items save into 41337, and its first CDN copy dates from about 21:32. So that save took about 35 minutes to reach shoppers.
+- An editor save at 23:54 (title + trailing space, then reverted at 23:59) changed nothing within 3 minutes.
+- Neither the Enable nor the widget save rebuilt it right away.
+- **Live for shoppers at 00:00 UTC (4:00 PM PT).** The loader then held `smart_cart 41337` with key
+  `1796947152`, which is 23:59:12 UTC: the editor save that took the title's space out again. So it is an
+  editor save that publishes (here within 2 minutes); the list's Enable alone didn't in 20 minutes.
+  Next time: Enable, then make one editor save, and check the loader.
+
+**First live shopper check (00:01 UTC, new visitor, no preview).** Cart 41337, free-hat bar, hat line − 1 +
+(minus on, + off), "You're saving $35", $150 ~~$185~~, no console errors. But this visitor's cart was at
+$150 before Rebuy started, and Rebuy added the hat by itself ("FREE Hat added to your cart") instead
+of showing Unlocked + ADD.
+- Likely cause: the tap script knows the tier only from an earlier page (localStorage `spy-gift-tiers`).
+  A first-time visitor has none, so Rebuy's first decision comes before the declined mark exists.
+- Returning visitors, and adds made after Rebuy starts, get + ADD.
+- The hat is still free and its minus works, so it acts like the old widget did. Being checked (A in the
+  queued live checks).
+

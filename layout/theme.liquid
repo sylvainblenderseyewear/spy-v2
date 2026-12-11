@@ -243,7 +243,11 @@
     <script src="{{ 'spy-cart-handoff.js' | asset_url }}" type="module"></script>
     {% render 'spy-rebuy-widget-templates' %}
     {% comment %} Free gift on the cart's progress bar: Rebuy waits for + ADD (spec mini-cart-free-hat §9.9) {% endcomment %}
-    <script src="{{ 'spy-free-gift-tap.js' | asset_url }}" defer></script>
+    <script
+      src="{{ 'spy-free-gift-tap.js' | asset_url }}"
+      defer
+      data-free-gift-tiers="{{ settings.rebuy_free_gift_tier | strip | escape }}"
+    ></script>
     {% comment %} The same gift on /cart and in the theme drawer: a gift that lost its discount leaves {% endcomment %}
     <script src="{{ 'spy-free-gift-guard.js' | asset_url }}" type="module"></script>
 
