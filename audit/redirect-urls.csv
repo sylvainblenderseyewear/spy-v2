@@ -1,53 +1,53 @@
 Old SFCC URL (spyoptic.com),New Shopify URL,Status,Notes
-/us/sunglasses/,/collections/sunglasses,Pending,Main sunglasses collection
-/us/mens-sunglasses/,/collections/mens-sunglasses,Pending,Men's sunglasses
-/us/sunglasses/womens-sunglasses/,/collections/womens-sunglasses,Pending,Women's sunglasses
-/us/sunglasses/safety-sunglasses/,/collections/safety-sunglasses,Pending,Safety sunglasses
-/us/sunglasses/fishing-sunglasses/,/collections/fishing-sunglasses,Pending,Fishing/Watermen
-/us/eyeglasses/,/collections/eyeglasses,Pending,Main eyeglasses
-/us/eyeglasses/mens-eyeglasses/,/collections/mens-eyeglasses,Pending,Men's eyeglasses
-/us/eyeglasses/womens-eyeglasses/,/collections/womens-eyeglasses,Pending,Women's eyeglasses
-/us/eyeglasses/blue-light-glasses/,/collections/blue-light-glasses,Pending,Blue light
-/us/goggles/,/collections/goggles,Pending,Parent goggles
-/us/goggles/snow-goggles/,/collections/snow-goggles,Pending,Snow goggles
-/us/goggles/motocross-goggles/,/collections/motocross-goggles,Pending,Moto goggles
-/us/snow-helmets/,/collections/snow-helmets,Pending,Snow helmets
-/us/gear/,/collections/gear,Pending,Gear/apparel
-/us/gear/accessories/,/collections/accessories,Pending,Accessories
-/us/sale/,/collections/sale,Pending,Sale
-/us/sale/sunglasses/,/collections/sale-sunglasses,Pending,Sunglasses on sale
-/us/collections/sunglasses/happy-boost-sun-collection/,/collections/happy-boost-sun-collection,Pending,Happy Boost Sun
-/us/collections/sunglasses/discord-series/,/collections/discord-series,Pending,Discord Series
-/us/collections/goggles-ski-snowboard/happy-boost-snow-collection/,/collections/happy-boost-snow-collection,Pending,Happy Boost Snow
-/us/sunglasses/cyrus-switch-257654.html,/products/cyrus-switch,Pending,Rep. sunglass PDP
-/us/goggles/snow-goggles/marauder-36615.html,/products/marauder,Pending,Marauder snow goggle
-/us/goggles/snow-goggles/marauder-elite-eco-185519.html,/products/marauder-elite-eco,Pending,Marauder Elite ECO
-/us/goggles/snow-goggles/megalith-145220.html,/products/megalith,Pending,Megalith
-/us/goggles/snow-goggles/marshall-2.0-145219.html,/products/marshall-20,Pending,Marshall 2.0
-/us/goggles/snow-goggles/waypoint-225603.html,/products/waypoint,Pending,Waypoint
-/us/goggles/motocross-goggles/foundation-105963.html,/products/foundation,Pending,Foundation moto
-/us/goggles/motocross-goggles/foundation-plus-105961.html,/products/foundation-plus,Pending,Foundation Plus
-/us/snow-helmets/neutron-mips-234847.html,/products/neutron-mips,Pending,Neutron MIPS
-/us/snow-helmets/stargazer-mips-225825.html,/products/stargazer-mips,Pending,Stargazer MIPS
-/us/snow-helmets/galactic-mips-74013.html,/products/galactic-mips,Pending,Galactic MIPS
-/us/goggles/snow-goggles/replacement-lenses/replacement-lens-marauder-43902.html,/products/replacement-lens-marauder,Pending,Rep. Lens Marauder
-/us/eyeglasses/renley-56-192010.html,/products/renley-56,Pending,Renley 56
-/us/gear/apparel/shirts/ss25-spy-palms-ss-tee-269473.html,/products/ss25-spy-palms-ss-tee,Pending,SPY Palms Tee
-/us/SnowTech.html,/pages/snow-tech,Pending,Snow tech guide
-/us/SnowHelmetTech.html,/pages/snow-helmet-tech,Pending,Snow helmet tech guide
-/us/spy-blog/,/blogs/journal,Pending,Blog listing
-/us/spy-blog/mainline.html,/blogs/journal/mainline,Pending,Blog article
-/us/spy-blog/what-are-polarized-sunglasses.html,/blogs/journal/what-are-polarized-sunglasses,Pending,Blog article
-/us/spy-blog/how-to-choose-the-best-snow-goggle-lens-type.html,/blogs/journal/how-to-choose-the-best-snow-goggle-lens-type,Pending,Blog article
-/us/about-us.html,/pages/about-us,Pending,About Us
-/us/loyalty-program.html,/pages/loyalty-program,Pending,Loyalty program
-/us/warranty.html,/pages/warranty,Pending,Warranty
-/us/spy_optic_return_policy.html,/pages/return-policy,Pending,Return policy
-/us/shipping/shipping.html,/pages/shipping,Pending,Shipping
-/us/contactus,/pages/contact,Pending,Contact
-/us/login,/account/login,Pending,Login
-/us/sunglasses/ansi-photochromic.html,/pages/ansi-photochromic,Pending,ANSI Photochromic collection landing
-/us/sunglasses/watermen-collection.html,/pages/watermen,Pending,Watermen collection landing page
-/us/giftguide.html,/pages/gift-guide,Pending,Gift Guide landing page
-/us/gear/apparel/,/collections/gear,Pending,"Apparel; no apparel collection, Gear holds the tees, hats and beanies"
-/us/buy-now-pay-later.html,/pages/buy-now-pay-later,Pending,Buy now pay later (page not created yet)
+/us/sunglasses/,/collections/sunglasses,Live - checked,Main sunglasses collection | Seen on live site 8 Dec 2026: 301 to /collections/sunglasses.
+/us/mens-sunglasses/,/collections/mens-sunglasses,Live - in admin,Men's sunglasses
+/us/sunglasses/womens-sunglasses/,/collections/womens-sunglasses,Live - in admin,Women's sunglasses
+/us/sunglasses/safety-sunglasses/,/collections/safety-sunglasses,Live - in admin,Safety sunglasses
+/us/sunglasses/fishing-sunglasses/,/collections/fishing-sunglasses,Live - in admin,Fishing/Watermen
+/us/eyeglasses/,/collections/eyeglasses,Live - in admin,Main eyeglasses
+/us/eyeglasses/mens-eyeglasses/,/collections/eyeglasses,Live - in admin,"Men's eyeglasses | Plan said /collections/mens-eyeglasses, which does not exist. Redirect goes to /collections/eyeglasses."
+/us/eyeglasses/womens-eyeglasses/,/collections/eyeglasses,Live - in admin,"Women's eyeglasses | Plan said /collections/womens-eyeglasses, which does not exist. Redirect goes to /collections/eyeglasses."
+/us/eyeglasses/blue-light-glasses/,/collections/blue-light-glasses,Live - in admin,Blue light
+/us/goggles/,/collections/goggles,Live - in admin,Parent goggles
+/us/goggles/snow-goggles/,/collections/snow-goggles,Live - in admin,Snow goggles
+/us/goggles/motocross-goggles/,/collections/moto-goggles,Live - checked,"Moto goggles | Seen on live site 8 Dec 2026: 301 to /collections/moto-goggles. | Plan said /collections/motocross-goggles, which does not exist. Redirect goes to /collections/moto-goggles."
+/us/snow-helmets/,/collections/snow-helmets,Live - in admin,Snow helmets
+/us/gear/,/collections/gear,Live - in admin,Gear/apparel
+/us/gear/accessories/,/collections/gear,Live - in admin,"Accessories | Plan said /collections/accessories, which does not exist. Redirect goes to /collections/gear."
+/us/sale/,/collections/sale,Live - in admin,Sale
+/us/sale/sunglasses/,/collections/sale-sunglasses,Live - in admin,Sunglasses on sale
+/us/collections/sunglasses/happy-boost-sun-collection/,/collections/happy-boost%E2%84%A2-sun-collection,Live - in admin,"Happy Boost Sun | Plan said /collections/happy-boost-sun-collection, which does not exist. Redirect goes to /collections/happy-boost%E2%84%A2-sun-collection."
+/us/collections/sunglasses/discord-series/,/collections/discord,Live - in admin,"Discord Series | Plan said /collections/discord-series, which does not exist. Redirect goes to /collections/discord."
+/us/collections/goggles-ski-snowboard/happy-boost-snow-collection/,/collections/happy-boost-snow-collection,Live - in admin,Happy Boost Snow
+/us/sunglasses/cyrus-switch-257654.html,/products/spy-cyrus-switch-matte-black-happy-gray-green-happy-gray-green-with-black-mirror-sunglasses,Live - checked,"Rep. sunglass PDP | Seen on live site 8 Dec 2026: 301 to /products/spy-cyrus-switch-matte-black-happy-gray-green-happy-gray-green-with-black-mirror-sunglasses. | Plan said /products/cyrus-switch, which does not exist. Redirect goes to /products/spy-cyrus-switch-matte-black-happy-gray-green-happy-gray-green-with-black-mirror-sunglasses."
+/us/goggles/snow-goggles/marauder-36615.html,/collections/marauder,Live - in admin,"Marauder snow goggle | Plan said /products/marauder, which does not exist. Redirect goes to /collections/marauder."
+/us/goggles/snow-goggles/marauder-elite-eco-185519.html,/collections/marauder-elite-eco,Live - in admin,"Marauder Elite ECO | Plan said /products/marauder-elite-eco, which does not exist. Redirect goes to /collections/marauder-elite-eco."
+/us/goggles/snow-goggles/megalith-145220.html,/collections/megalith,Live - in admin,"Megalith | Plan said /products/megalith, which does not exist. Redirect goes to /collections/megalith."
+/us/goggles/snow-goggles/marshall-2.0-145219.html,/collections/marshall-2-0,Live - in admin,"Marshall 2.0 | Plan said /products/marshall-20, which does not exist. Redirect goes to /collections/marshall-2-0."
+/us/goggles/snow-goggles/waypoint-225603.html,/collections/waypoint,Live - in admin,"Waypoint | Plan said /products/waypoint, which does not exist. Redirect goes to /collections/waypoint."
+/us/goggles/motocross-goggles/foundation-105963.html,/collections/foundation,Live - in admin,"Foundation moto | Plan said /products/foundation, which does not exist. Redirect goes to /collections/foundation."
+/us/goggles/motocross-goggles/foundation-plus-105961.html,/collections/foundation-plus,Live - in admin,"Foundation Plus | Plan said /products/foundation-plus, which does not exist. Redirect goes to /collections/foundation-plus."
+/us/snow-helmets/neutron-mips-234847.html,/products/spy-neutron-mips-grey-snow-helmet,Live - in admin,"Neutron MIPS | Plan said /products/neutron-mips, which does not exist. Redirect goes to /products/spy-neutron-mips-grey-snow-helmet."
+/us/snow-helmets/stargazer-mips-225825.html,/products/spy-stargazer-mips-matte-dark-gray-snow-helmet,Live - in admin,"Stargazer MIPS | Plan said /products/stargazer-mips, which does not exist. Redirect goes to /products/spy-stargazer-mips-matte-dark-gray-snow-helmet."
+/us/snow-helmets/galactic-mips-74013.html,/collections/snow-helmets,Live - in admin,"Galactic MIPS | Plan said /products/galactic-mips, which does not exist. Redirect goes to /collections/snow-helmets."
+/us/goggles/snow-goggles/replacement-lenses/replacement-lens-marauder-43902.html,/collections/replacement-lens-marauder,Live - in admin,"Rep. Lens Marauder | Plan said /products/replacement-lens-marauder, which does not exist. Redirect goes to /collections/replacement-lens-marauder."
+/us/eyeglasses/renley-56-192010.html,/collections/renley-56,Live - in admin,"Renley 56 | Plan said /products/renley-56, which does not exist. Redirect goes to /collections/renley-56."
+/us/gear/apparel/shirts/ss25-spy-palms-ss-tee-269473.html,/collections/ss25-spy-palms-ss-tee,Live - in admin,"SPY Palms Tee | Plan said /products/ss25-spy-palms-ss-tee, which does not exist. Redirect goes to /collections/ss25-spy-palms-ss-tee."
+/us/SnowTech.html,/pages/snow-tech,Live - checked,Snow tech guide | Seen on live site 8 Dec 2026: 301 to /pages/snow-tech.
+/us/SnowHelmetTech.html,/pages/snow-helmet-tech,Live - in admin,Snow helmet tech guide
+/us/spy-blog/,/blogs/spy_blog,Live - in admin,"Blog listing | Plan said /blogs/journal, which does not exist. Redirect goes to /blogs/spy_blog."
+/us/spy-blog/mainline.html,/blogs/spy_blog/mainline-built-for-wide-open-water-and-everything-after,Live - checked,"Blog article | Seen on live site 8 Dec 2026: 301 to /blogs/spy_blog/mainline-built-for-wide-open-water-and-everything-after. | Plan said /blogs/journal/mainline, which does not exist. Redirect goes to /blogs/spy_blog/mainline-built-for-wide-open-water-and-everything-after."
+/us/spy-blog/what-are-polarized-sunglasses.html,/blogs/spy_blog/what-are-polarized-sunglasses,Live - in admin,"Blog article | Plan said /blogs/journal/what-are-polarized-sunglasses, which does not exist. Redirect goes to /blogs/spy_blog/what-are-polarized-sunglasses."
+/us/spy-blog/how-to-choose-the-best-snow-goggle-lens-type.html,/blogs/spy_blog/how-to-choose-the-best-snow-goggle-lens-type,Live - in admin,"Blog article | Plan said /blogs/journal/how-to-choose-the-best-snow-goggle-lens-type, which does not exist. Redirect goes to /blogs/spy_blog/how-to-choose-the-best-snow-goggle-lens-type."
+/us/about-us.html,/pages/about-us,Missing - in redirects-import.csv,About Us | No redirect in Shopify; live site returned 404 on 8 Dec 2026.
+/us/loyalty-program.html,/pages/rewards-program,Live - in admin,"Loyalty program | Plan said /pages/loyalty-program, which does not exist. Redirect goes to /pages/rewards-program."
+/us/warranty.html,/pages/warranty,Live - in admin,Warranty
+/us/spy_optic_return_policy.html,/pages/return-policy,Live - in admin,Return policy
+/us/shipping/shipping.html,/pages/shipping,Live - in admin,Shipping
+/us/contactus,/pages/contact,Live - in admin,Contact
+/us/login,/account/login,Live - in admin,Login
+/us/sunglasses/ansi-photochromic.html,/pages/ansi-photochromic,Live - in admin,ANSI Photochromic collection landing
+/us/sunglasses/watermen-collection.html,/pages/watermen,Live - in admin,Watermen collection landing page
+/us/giftguide.html,/pages/gift-guide,Live - in admin,Gift Guide landing page
+/us/gear/apparel/,/collections/gear,Live - in admin,"Apparel; no apparel collection, Gear holds the tees, hats and beanies"
+/us/buy-now-pay-later.html,/pages/faq,Live - checked,"Buy now pay later (page not created yet) | Seen on live site 8 Dec 2026: 301 to /pages/faq. | Plan said /pages/buy-now-pay-later, which does not exist. Redirect goes to /pages/faq."
