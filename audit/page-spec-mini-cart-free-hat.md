@@ -880,3 +880,25 @@ of showing Unlocked + ADD.
 - The hat is still free and its minus works, so it acts like the old widget did. Being checked (A in the
   queued live checks).
 
+**Confirmed and fixed (Goran: "go").**
+- Check A, a new visitor with the declined mark set before Rebuy loaded: "You unlocked a FREE Trucker Hat!" +
+  ADD at $150, no hat.
+- Fix: a theme setting, Cart → Rebuy Smart Cart → "Free gift tier" (`rebuy_free_gift_tier`, default
+  `aec571e3-ef32-4292-9c09-b503a5263583:15518435705139`), goes on the tap script tag as
+  `data-free-gift-tiers`. The tap script uses it when no tiers were seen on an earlier page.
+- Main d8cdaca. Live at 00:26 UTC (4:26 PM PT): live's own theme.liquid, settings_schema.json and the new
+  tap script; pull-back 3/3 equal; backup in `live-before-push2/`.
+- Verified on live in Goran's Chrome, made to look like a first visit (no tiers seen, no mark), with
+  $150 in the cart before Rebuy:
+  - the mark was set at page start;
+  - Rebuy showed Unlocked + ADD, and + ADD gave FREE GIFT − 1 + with $150 ~~$185~~;
+  - removing the sunglasses took the hat out too; no console errors.
+
+**Carts from before the switch.** A hat with the old widget's properties still gets $0 from that widget's
+discount ("Free Hat"), although the widget is Offline.
+- Shoppers keep that free hat. The bar counts it as the added hat (9.13), so no second hat is offered.
+  Its line has no − 1 + box (11e8b27 rule); /cart's REMOVE works.
+- In a browser with Rebuy's preview cookie, the guard takes it out at page start (9.15 point 4).
+- If one engine for everyone is wanted, removing the widget div from live's theme.liquid would make the
+  guard clean these up for all shoppers (they then see Unlocked + ADD).
+
