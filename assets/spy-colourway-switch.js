@@ -6,6 +6,9 @@
 import { morphSection } from '@theme/section-renderer';
 import { finishGlide } from '@theme/spy-slider';
 
+// Resolves after the next frame is on screen
+const afterPaint = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+
 const LINK = '[data-spy-colourway]';
 const FRESH_MS = 60_000;
 const MAX_CACHED = 24;
@@ -193,6 +196,10 @@ async function switchTo(link) {
   showPick(link);
 
   try {
+    // Paint the new outline first. A prefetched answer would otherwise run the whole swap
+    // inside the tap and hold the next frame (slow INP)
+    await afterPaint();
+    if (ticket !== latest) return;
     let sections = await load(target);
     if (ticket !== latest) return;
     if (horizonPick) {
@@ -227,8 +234,11 @@ async function switchTo(link) {
 
     document.dispatchEvent(new CustomEvent('spy:product:switched', { detail: { url: target, title: toTitle } }));
     announceProductView();
-    // @ts-ignore Yotpo's classic widget re-reads the product ids it was given
-    window.yotpo?.refreshWidgets?.();
+    // Reviews can wait a frame; the new product paints first
+    afterPaint().then(() => {
+      // @ts-ignore Yotpo's classic widget re-reads the product ids it was given
+      if (ticket === latest) window.yotpo?.refreshWidgets?.();
+    });
 
     if (label) announce(label);
     if (hadFocus) /** @type {HTMLElement | null} */ (document.querySelector(`main .spy-swatches ${LINK}[aria-current="true"]`))?.focus();
