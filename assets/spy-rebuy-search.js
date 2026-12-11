@@ -30,24 +30,64 @@ const RESULTS_GRACE_MS = 15000;
 
 /* ── 1. Model name ──────────────────────────────────────────────────────── */
 
-// Every model name, from the collection:: tags (layout/theme.liquid). Longest first,
-// so "CYRUS GAMING" wins over "CYRUS".
-const MODELS = (() => {
-  try {
-    const list = JSON.parse(document.getElementById('spy-search-models')?.textContent || '[]');
-    return list.filter((m) => typeof m === 'string' && m.trim()).sort((a, b) => b.length - a.length);
-  } catch {
-    return [];
-  }
-})();
+// Every model name, from the collection:: tags (sections/spy-search-models.liquid).
+// Longest first, so "CYRUS GAMING" wins over "CYRUS". Only the box's typed results
+// need it, so it loads when the shopper heads for search and stays for the visit.
+const MODELS_KEY = 'spy-search-models';
+let MODELS = null; // null = not loaded yet
+let modelsRequest = null;
+// Products that came before the list; they get their model when it lands
+const waitingForModels = new Set();
 
-/** The model from the collection:: tag, or, when Rebuy sends no tags, from the start of the name. */
+const useModels = (list) => {
+  MODELS = list.filter((m) => typeof m === 'string' && m.trim()).sort((a, b) => b.length - a.length);
+};
+
+try {
+  const saved = JSON.parse(sessionStorage.getItem(MODELS_KEY) || 'null');
+  if (Array.isArray(saved) && saved.length) useModels(saved);
+} catch {}
+
+function loadModels() {
+  if (MODELS || modelsRequest) return;
+  const root = window.Shopify?.routes?.root || '/';
+  modelsRequest = fetch(`${root}?section_id=spy-search-models`)
+    .then((response) => (response.ok ? response.text() : Promise.reject(new Error(`${response.status}`))))
+    .then((html) => {
+      const json = new DOMParser().parseFromString(html, 'text/html').getElementById('spy-search-models')?.textContent;
+      useModels(JSON.parse(json || '[]'));
+      if (!MODELS.length) return;
+      try {
+        sessionStorage.setItem(MODELS_KEY, JSON.stringify(MODELS));
+      } catch {}
+    })
+    // No list this time: those tiles keep the plain name, and this page stops asking
+    .catch(() => useModels([]))
+    .finally(() => {
+      for (const product of waitingForModels) addModel(product);
+      waitingForModels.clear();
+      const smartSearch = window.Rebuy?.SmartSearch;
+      smartSearch?.quickView?.view?.$forceUpdate?.();
+      smartSearch?.resultsPage?.view?.$forceUpdate?.();
+    });
+}
+
+// Start the download when the shopper heads for search, so it is in before the first results
+document.addEventListener('rebuy:smartsearch.quickview.open', loadModels);
+for (const button of document.querySelectorAll('search-button')) {
+  for (const type of ['pointerenter', 'focusin', 'touchstart']) {
+    button.addEventListener(type, loadModels, { once: true, passive: true });
+  }
+}
+
+/** The model from the collection:: tag or, when Rebuy sends no tags, from the start of the name. Null until the list is in. */
 function modelOf(product, name) {
   const tags = Array.isArray(product.tags) ? product.tags : String(product.tags || '').split(',');
   const tag = tags.map((t) => String(t).trim()).find((t) => /^collection::/i.test(t));
   if (tag) return tag.slice(tag.indexOf('::') + 2).trim();
 
   // The box's quick search (lexical mode) returns products without tags
+  if (!MODELS) return null;
   const lower = name.toLowerCase();
   return MODELS.find((m) => lower.startsWith(m.toLowerCase()) && /^(\s|$)/.test(name.slice(m.length))) || '';
 }
@@ -62,6 +102,11 @@ function addModel(product) {
 
   const name = product.name.trim();
   const model = modelOf(product, name);
+  if (model === null) {
+    waitingForModels.add(product);
+    loadModels();
+    return;
+  }
   product.spyModel = model;
   if (!model) return;
 

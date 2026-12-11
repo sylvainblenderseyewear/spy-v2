@@ -565,6 +565,9 @@ Liquid; script `spy-rebuy-live.mjs` in the session scratchpad; pictures `live-*.
 - In lexical mode the box searches `/smart-search/search/quick-view`, which returns no tags (and empty
   metafields). The layout now prints every model name from `collections.all.all_tags`
   (`#spy-search-models`, 136 names) and the module falls back to the longest model the name starts with.
+  23 Nov (PERF-10): the list moved to `sections/spy-search-models.liquid`. The module fetches it with
+  `?section_id=` when the box first opens (or on hover/focus of the search button) and keeps it in
+  sessionStorage, so pages no longer print it.
 - The box prints `{{product.name}}` with template whitespace around it; under `pre-line` that made an
   empty bold first line. The module trims those text nodes in the box (MutationObserver).
 

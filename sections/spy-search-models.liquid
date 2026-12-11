@@ -1,0 +1,23 @@
+{%- comment -%}
+  Model names for the search box tiles, from the collection:: product tags.
+  assets/spy-rebuy-search.js asks for this section (?section_id=spy-search-models)
+  the first time the box opens, so pages don't build the list on every load.
+{%- endcomment -%}
+{%- assign model_seen = false -%}
+<script type="application/json" id="spy-search-models">
+  [
+    {%- for tag in collections.all.all_tags -%}
+      {%- if tag contains 'collection::' -%}
+        {%- if model_seen %},{% endif -%}
+        {{- tag | split: '::' | last | strip | json -}}
+        {%- assign model_seen = true -%}
+      {%- endif -%}
+    {%- endfor -%}
+  ]
+</script>
+
+{% schema %}
+{
+  "name": "SPY search models"
+}
+{% endschema %}
