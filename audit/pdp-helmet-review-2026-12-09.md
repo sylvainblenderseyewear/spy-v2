@@ -6,7 +6,14 @@ Method: Playwright on the live site at 1440 and 390, read-only. Analytics beacon
 Already fixed (main, b7cfeef): gallery stays on the old photo / dead thumbnails after a colour
 switch (`resetGallery` in `assets/spy-colourway-switch.js`).
 
-**Status, 9 Dec (later):** #1, #2 and #3 are fixed and committed on main (d29339b, 60f2361, 9434494), not pushed.
+**Status, 9 Dec (later):** #1, #2 and #3 are fixed on main (d29339b, 60f2361, 9434494), pushed 9 Dec 23:05 UTC.
+Synced to spy-v2/main the same minute; checked there 12/12 (Ref per size, no Polarized row on helmets, the quick taps,
+Discord sunglasses rows equal to live). **#7 is confirmed** on the preview at 390 px, and the sticky bar is in all 6
+product templates: Clarity Brand Agent covers 40% of the ADD TO CART button, the Yotpo rewards bar 30%, accessiBe 19%.
+Taps on it do nothing; with the widgets removed, the same tap adds to cart. z-index: Yotpo 10000, Klaviyo popup 90000,
+Clarity panel 91050, accessiBe 2147483647 (the maximum). Screenshot: `pdp-helmet-review-2026-12-09-sticky-390.png`.
+Live check 11 Dec: the live theme still has the old versions of all four fixed files. They go live with the next copy
+of main, or with a direct push of those files.
 #13 was fixed by another session in fc85d3e (`snippets/spy-consent-api-fix.liquid`). Tests:
 - #1: live helmet with the working-tree script swapped in. 5/5 pass (live script: 2/5). Size L then colour 60 ms later,
   colour then size M 40 ms later, plain switch, slow switch, add-to-cart id. Gallery test re-run 10/10 at 1440 + 390.
