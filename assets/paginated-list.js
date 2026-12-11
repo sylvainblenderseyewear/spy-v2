@@ -11,6 +11,9 @@ import { getScrollTop, scrollTo } from '@theme/scroll-container';
  */
 const MAX_BACKFILL_PAGES = 20;
 
+// Resolves after the next frame is on screen
+const afterPaint = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+
 /**
  * A custom element that renders a paginated list of items.
  *
@@ -407,6 +410,9 @@ export default class PaginatedList extends Component {
     if (!(button instanceof HTMLElement) || button.getAttribute('aria-busy') === 'true') return;
 
     button.setAttribute('aria-busy', 'true');
+    // Paint the busy state first. The next page is usually prefetched, so parsing and
+    // adding it would otherwise run inside the tap and hold the next frame (slow INP)
+    await afterPaint();
     await this.renderNextPage();
     button.removeAttribute('aria-busy');
 
