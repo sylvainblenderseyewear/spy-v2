@@ -136,10 +136,11 @@
   {%- comment -%}
     Rebuy's results page mounts here (its "Embedded Element"), only while Rebuy is the engine.
     Width and padding mirror Blenders; the spinner goes once Rebuy's own markup is in.
+    min-h-screen keeps the footer below the fold while it loads, so the results don't push it (CLS).
   {%- endcomment -%}
   <div
     id="rebuy-search-result-container"
-    class="group hidden [html[data-search-engine=rebuy]_&]:block mx-auto max-w-[1440px] pt-5 px-5 pb-[60px] max-[769px]:px-4 max-[769px]:pb-10 font-spy text-spy-ink"
+    class="group hidden [html[data-search-engine=rebuy]_&]:block min-h-screen mx-auto max-w-[1440px] pt-5 px-5 pb-[60px] max-[769px]:px-4 max-[769px]:pb-10 font-spy text-spy-ink"
   >
     <div
       class="pt-10 [display:flex] justify-center group-has-[[id^=rebuy-smart-search-results]]:hidden"
