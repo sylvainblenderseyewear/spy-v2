@@ -202,6 +202,17 @@ const releaseHeld = () => {
   return button;
 };
 
+// Old iPhones (iOS 15) load the theme scripts late, so the theme box can start before
+// its <dialog> is there and keep empty refs. Its open then throws (Noibu #675, #676).
+// Read the refs again before a tap reaches it.
+const mendThemeBox = () => {
+  const box = document.getElementById('search-modal');
+  if (!box || box.refs?.dialog || typeof box.updatedCallback !== 'function') return;
+  try {
+    box.updatedCallback();
+  } catch {}
+};
+
 // Click again once somebody can answer: Rebuy when it is ready, the theme box when it is not
 const replay = (button) => {
   if (!button?.isConnected) return;
@@ -220,7 +231,9 @@ window.addEventListener(
   'click',
   (event) => {
     const button = event.target instanceof Element ? event.target.closest('[on\\:click="#search-modal/showDialog"]') : null;
-    if (!button || replaying || boxReady || boxGaveUp || rebuyOff()) return;
+    if (!button) return;
+    mendThemeBox();
+    if (replaying || boxReady || boxGaveUp || rebuyOff()) return;
 
     event.preventDefault();
     event.stopImmediatePropagation();
