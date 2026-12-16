@@ -22,6 +22,7 @@
 
   let lastTrigger = null;
   let loadId = 0;
+  let shownSwatch = null;
   const cache = new Map();
 
   const message = (text) =>
@@ -38,15 +39,32 @@
         const handle = url.pathname.match(/\/products\/([^/?#]+)/)?.[1];
         if (!handle) return;
         event.preventDefault();
-        if (link.getAttribute('aria-current') === 'true') return;
+        if (link.getAttribute('aria-current') === 'true' || link.getAttribute('aria-disabled') === 'true') return;
         // Outline the pick straight away and keep the panel up while it loads, like the PDP
         const row = link.closest('.spy-swatches');
-        row?.querySelector('[aria-current="true"]')?.removeAttribute('aria-current');
+        const current = row?.querySelector('[aria-current="true"]');
+        // The colour in the panel when the picks started: a second quick tap must not lose it
+        if (!row?.hasAttribute('aria-busy')) shownSwatch = current;
+        current?.removeAttribute('aria-current');
         link.setAttribute('aria-current', 'true');
         row?.setAttribute('aria-busy', 'true');
-        load(handle, url.searchParams.get('variant') || undefined, { swatch: true });
+        load(handle, url.searchParams.get('variant') || undefined, { swatch: link });
       });
     });
+  };
+
+  // The picked colour went off sale: keep the panel, move the outline back and show the
+  // swatch as sold out, the same as on the PDP (spy-colourway-switch.js)
+  const keepShown = (link) => {
+    const row = link.closest('.spy-swatches');
+    link.removeAttribute('aria-current');
+    shownSwatch?.setAttribute('aria-current', 'true');
+    row?.removeAttribute('aria-busy');
+    link.classList.add(...(row?.dataset.spyOosClass || 'opacity-50').split(/\s+/).filter(Boolean));
+    link.setAttribute('aria-disabled', 'true');
+    const soldOut = row?.dataset.spyOosLabel;
+    const name = link.getAttribute('aria-label') || '';
+    if (soldOut && !name.includes(`(${soldOut})`)) link.setAttribute('aria-label', `${name} (${soldOut})`);
   };
 
   /* ── size / lens ─────────────────────────────────────────────────────── */
@@ -118,11 +136,14 @@
     const key = `${handle}?${query}`;
     const id = ++loadId;
 
-    pdpLink?.setAttribute('href', `/products/${handle}${query ? `?${query}` : ''}`);
+    const pdpUrl = `/products/${handle}${query ? `?${query}` : ''}`;
+    // A pick keeps the shown product's link until the new one is in
+    if (!picked) pdpLink?.setAttribute('href', pdpUrl);
 
     const render = (html) => {
       // A slower, older request must not overwrite a newer pick
       if (id !== loadId) return;
+      pdpLink?.setAttribute('href', pdpUrl);
       body.innerHTML = html;
       runScripts();
       bindColorPicker();
@@ -156,6 +177,13 @@
       })
       .then((html) => {
         const section = new DOMParser().parseFromString(html, 'text/html').querySelector('.shopify-section');
+        // Shopify answers 200 for a product that went off sale, but with no product in it
+        if (section?.querySelector('[data-spy-qv-product][data-product-id=""]')) {
+          if (id !== loadId) return;
+          if (picked?.swatch) keepShown(picked.swatch);
+          else body.innerHTML = message('Could not load this product.');
+          return;
+        }
         const markup = section ? section.innerHTML : html;
         cache.set(key, markup);
         render(markup);

@@ -125,9 +125,15 @@
     endif
   endunless
 -%}
+{%- comment -%}
+  The sold-out look and text also go on the row: when a colour goes off sale while the
+  page is open, the switch scripts mark its swatch with them
+{%- endcomment -%}
 <div
   class="spy-swatches flex flex-wrap items-center gap-2 aria-busy:cursor-progress {{ wrapper_class | default: 'mt-[22px]' }}"
   {% unless has_option_colors %}data-spy-colourways{% endunless %}
+  data-spy-oos-class="{{ swatch_oos | strip | escape }}"
+  data-spy-oos-label="{{ 'products.product.sold_out' | t | escape }}"
   {{ shopify_attributes }}
 >
   {%- if has_option_colors -%}

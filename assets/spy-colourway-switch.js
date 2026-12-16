@@ -57,6 +57,24 @@ function load(target) {
   return sections;
 }
 
+/**
+ * Shopify answers 200 for a colour that went off sale (a drafted product), but with an
+ * empty product in it: no product data and no cart form
+ * @param {Record<string, string>} sections
+ */
+function isOffSale(sections) {
+  const main = Object.values(sections).find((html) => html?.includes('<product-component'));
+  if (!main) return false;
+  const served = new DOMParser().parseFromString(main, 'text/html');
+  let product = null;
+  try {
+    product = JSON.parse(served.querySelector('product-component')?.getAttribute('view-event-payload') ?? '').product;
+  } catch {
+    // Error text instead of product data
+  }
+  return !product && !served.querySelector('form[action*="/cart/add"] [name="id"][value]:not([value=""])');
+}
+
 /** @param {HTMLAnchorElement} link */
 const targetOf = (link) => {
   const url = new URL(link.href, window.location.href);
@@ -83,6 +101,28 @@ function showPick(link) {
   picker?.querySelector('[aria-current="true"]')?.removeAttribute('aria-current');
   link.setAttribute('aria-current', 'true');
   picker?.setAttribute('aria-busy', 'true');
+}
+
+// The colour on screen when the picks started: a second quick tap must not lose it
+let shownTarget = '';
+
+/**
+ * The picked colour went off sale: keep this product, move the outline back and show
+ * the swatch as sold out
+ * @param {HTMLAnchorElement} link
+ */
+function keepShown(link) {
+  const row = /** @type {HTMLElement | null} */ (link.closest('.spy-swatches'));
+  link.removeAttribute('aria-current');
+  if (!row?.querySelector('[aria-current="true"]')) {
+    rowLinks().find((other) => targetOf(other) === shownTarget)?.setAttribute('aria-current', 'true');
+  }
+  link.classList.add(...(row?.dataset.spyOosClass || 'opacity-50').split(/\s+/).filter(Boolean));
+  link.setAttribute('aria-disabled', 'true');
+  const soldOut = row?.dataset.spyOosLabel;
+  const name = link.getAttribute('aria-label') || '';
+  if (soldOut && !name.includes(`(${soldOut})`)) link.setAttribute('aria-label', `${name} (${soldOut})`);
+  announce(link.getAttribute('aria-label') || '');
 }
 
 // Horizon's own size pick fetches its page too. If that answer came in after a swatch
@@ -191,7 +231,12 @@ async function switchTo(link) {
   const index = rowLinks().indexOf(link);
   const toTitle = link.getAttribute('data-product-title') || '';
   const label = (link.getAttribute('aria-label') || toTitle).trim();
-  const hadFocus = !!link.closest('.spy-swatches')?.contains(document.activeElement);
+  const row = link.closest('.spy-swatches');
+  const hadFocus = !!row?.contains(document.activeElement);
+  if (!row?.hasAttribute('aria-busy')) {
+    const current = /** @type {HTMLAnchorElement | null} */ (row?.querySelector(`${LINK}[aria-current="true"]`));
+    shownTarget = current ? targetOf(current) : '';
+  }
 
   showPick(link);
 
@@ -202,6 +247,11 @@ async function switchTo(link) {
     if (ticket !== latest) return;
     let sections = await load(target);
     if (ticket !== latest) return;
+    if (isOffSale(sections)) {
+      const now = rowLinks()[index];
+      keepShown(now && new URL(now.href).pathname === url.pathname ? now : link);
+      return;
+    }
     if (horizonPick) {
       await Promise.race([horizonPick, new Promise((resolve) => setTimeout(resolve, 4000))]);
       // Its listeners update price, gallery and form on the same promise; let them finish
@@ -265,14 +315,14 @@ document.addEventListener('click', (event) => {
   const link = linkFrom(event);
   if (!link || !isPlainClick(event)) return;
   event.preventDefault();
-  if (link.getAttribute('aria-current') === 'true') return;
+  if (link.getAttribute('aria-current') === 'true' || link.getAttribute('aria-disabled') === 'true') return;
   switchTo(link);
 });
 
 // Start loading on hover, focus or touch, so most picks are already in hand
 const warm = (/** @type {Event} */ event) => {
   const link = linkFrom(event);
-  if (!link || link.getAttribute('aria-current') === 'true') return;
+  if (!link || link.getAttribute('aria-current') === 'true' || link.getAttribute('aria-disabled') === 'true') return;
   load(targetOf(link)).catch(() => {});
 };
 // A row can hold 15+ colourways: wait for the pointer or the keyboard focus to rest, so
