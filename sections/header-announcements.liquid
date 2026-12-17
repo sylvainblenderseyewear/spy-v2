@@ -5,10 +5,8 @@
   message box plus the close button are centred TOGETHER as one row, so the X hugs the
   text instead of sitting out at the page edge.
 
-  The `pl-12` is deliberate, not a stray margin: the source row is `col-12 ml-4`, so its
-  content box sits 24px right of the page centre and the message lands 6.3px right of
-  true centre. 48px of left padding puts our centre in the same place without the source's
-  overflow. Drop it only if we decide to stop matching that. See
+  No side padding on the row: the old site's 24px shift to the right is dropped on
+  purpose, so the text + X stay in the middle on phones. See
   audit/page-spec-announcement-bar.md.
 {%- endcomment -%}
 
@@ -39,7 +37,6 @@
     class="
       announcement-bar__slider
       [display:flex] items-center justify-center relative
-      pl-12
       [min-height:var(--spy-ann-h)]
       max-[769px]:[min-height:var(--spy-ann-h-tablet)]
       max-[481px]:[min-height:var(--spy-ann-h-mobile)]

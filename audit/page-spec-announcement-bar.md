@@ -78,22 +78,25 @@ by computed style at 1440 / 768 / 390. Use 12px — not the stylesheet's numbers
   `opacity 0.5s ease-in-out`; `display: none` → `block` on `.active`
 - **No arrows** — the source has no prev/next controls
 
-## Off-centre text — reproduced on purpose
+## Off-centre text — copied at first, dropped 17 Dec 2026
 `section.promo-banner` is `col-12` (width 100%) plus `ml-4` (margin-left 24px), so it
 overflows its parent 24px to the right. Its content box centre therefore sits 24px right
 of the page centre, and because the close button shares the centred flex group, the text
 lands **+6.28px right of true centre** at every breakpoint (measured: 1440 → 718.78 vs
 712.5; 768 → 382.77 vs 376.5; 390 → 193.78 vs 187.5).
 
-It is a markup slip, not a design choice, but rule 2 puts visual fidelity first and the
-offset shows up in a screenshot overlay, so we match it. Our row carries `pl-12` (48px
-left padding, 0 right), which moves the content-box centre the same 24px without the
-source's horizontal overflow. Measured result: **+6.5px**, i.e. 0.22px from the source —
-the remainder is our close button being 35px wide against the source's 35.44px (FA's
-glyph advance vs its ink).
+It is a markup slip, not a design choice. We first copied it with 48px of left padding
+on the row. On 17 Dec 2026 Goran flagged the result on phones ("the content area is not
+in the middle"): at 375px the emoji-to-X block had 71.5px of space on the left and
+28.5px on the right. The padding is gone now, so the text + X pair is centred as one
+group at every width, the way the source meant it. Measured on the live home page with
+the fix swapped in (emoji to X margins, left/right): 320 → 20/25 (one line now, it
+wrapped before), 375 → 47.5/52.5, 768 → 244/245, 1440 → 578/575. The few px left over
+come from the text's 8–16px side padding against the button's 13px.
 
-Reproducing the mechanism rather than the number also keeps the two in step if the close
-button is switched off: source and theme both fall back to +24px.
+Not taken: the text alone in the true centre with the X pinned under the cart icon
+below 769px. At 375px that left the X where it was (65/29px margins), so the row still
+looked shifted right.
 
 ## Baselines
 `audit/announcement/src-1440.png` · `src-768.png` · `src-390.png` (element shots of `section.preheader`)
