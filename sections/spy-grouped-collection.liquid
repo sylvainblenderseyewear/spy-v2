@@ -129,9 +129,12 @@
   >
     {% render 'skip-to-content-link', href: '#ResultsList', text: 'accessibility.skip_to_results_list' %}
 
-    {% comment %} Tailwind's own .grid forces a grid on mobile; Horizon wants a column there {% endcomment %}
+    {% comment %}
+      Tailwind's own .grid forces a grid on mobile; Horizon wants a column there.
+      The column runs up to 768px, where the source still shows the phone filter bar.
+    {% endcomment %}
     <div
-      class="collection-wrapper grid gap-style max-[749px]:[display:flex] max-[749px]:flex-col{% if section.settings.product_grid_width == 'full-width' %} collection-wrapper--grid-full-width{% endif %}"
+      class="collection-wrapper grid gap-style max-[769px]:[display:flex] max-[769px]:flex-col{% if section.settings.product_grid_width == 'full-width' %} collection-wrapper--grid-full-width{% endif %}"
     >
       {% comment %}
         50 is the most products Liquid will hand us per page, and every extra one is

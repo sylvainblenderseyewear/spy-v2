@@ -116,12 +116,12 @@
   {% if block_settings.filter_style == 'vertical' %}
     {% # These elements are always rendered in the horizontal bar that's why we apply the .facets--horizontal class %}
     <div
-      class="facets facets--horizontal facets-controls-wrapper spacing-style min-[750px]:[column-gap:16px]"
+      class="facets facets--horizontal facets-controls-wrapper spacing-style max-[769px]:hidden min-[769px]:[column-gap:16px]"
       {%- comment -%} Source opens a band between this bar and the results row {%- endcomment -%}
       style="{% render 'spacing-style', settings: block_settings %} margin-block-end: {{ block_settings.facets_margin_bottom }}px;{% if block_settings.text_label_case == 'uppercase' %} --facet-label-transform: uppercase;{% endif %}"
     >
       {% if block_settings.enable_filtering %}
-        <vertical-filters-toggle-component class="block py-4 min-[750px]:w-[250px]" data-target="vertical-filters-panel">
+        <vertical-filters-toggle-component class="block py-4 min-[769px]:w-[250px]" data-target="vertical-filters-panel">
           <button
             class="ms-1 cursor-pointer rounded-none border border-solid border-spy-orange-ui bg-spy-orange-ui px-3 py-2 text-[12px] font-normal uppercase leading-[1.4] text-white"
             type="button"
@@ -166,7 +166,7 @@
         hidden
       {% endif %}
       facets-block-wrapper
-      {%- if block_settings.filter_style == 'vertical' %} min-[750px]:w-auto{% endif %}
+      {%- if block_settings.filter_style == 'vertical' %} max-[769px]:hidden min-[769px]:w-auto{% endif %}
       facets-block-wrapper--{{ block_settings.filter_style }}
       {%- if has_custom_color %} color-custom-{{ block.id }}{% endif %}
       {%- if block_settings.filter_width == 'full-width' %} facets-block-wrapper--full-width{% endif %}
@@ -271,7 +271,7 @@
               {% endcapture %}
 
               {% comment %} Source rules span the full sidebar column — drop Horizon's inset {% endcomment %}
-              <div class="facets__filters-wrapper{% if block_settings.filter_style == 'vertical' %} min-[750px]:me-0{% endif %}">
+              <div class="facets__filters-wrapper{% if block_settings.filter_style == 'vertical' %} min-[769px]:me-0{% endif %}">
                 {% if block_settings.filter_style == 'horizontal' %}
                   {% liquid
                     assign more_attributes = 'on:click="#filters-drawer/toggle"'
@@ -330,10 +330,15 @@
     </div>
   </div>
 
-  {% comment %} mb-6: source leaves 24px between the mobile FILTER/SORT bar and the grid {% endcomment %}
+  {% comment %}
+    mb-6: source leaves 24px between the mobile FILTER/SORT bar and the grid.
+    With the sidebar, the bar runs up to 768px like the source (Horizon stops at 749px).
+    From 750px the page margin already insets it, so it drops its own padding there.
+  {% endcomment %}
   <div
     class="
-      facets-toggle col-[var(--full-width)] h-auto items-center gap-2 max-[749px]:mb-6
+      facets-toggle col-[var(--full-width)] h-auto items-center gap-2 max-[769px]:mb-6
+      {%- if block_settings.filter_style == 'vertical' %} max-[769px]:flex max-[769px]:mx-0 max-[769px]:mt-0 min-[750px]:max-[769px]:px-0{% endif %}
       {%- if block_settings.enable_filtering == false %} facets-toggle--no-filters{% endif %}
       {%- if block_settings.filter_style == 'horizontal' and has_custom_color %} color-custom-{{ block.id }}{% endif %}
     "
@@ -417,9 +422,16 @@
     no-persist
     class="facets-block-wrapper facets-block-wrapper--vertical color-custom-drawer"
   >
+    {% comment %}
+      Phone panel: full screen, rises from the bottom (source: transform .2s), 16px inside.
+      No side border: the panel has no edge to mark.
+    {% endcomment %}
     <dialog
       ref="panel"
-      class="theme-drawer__dialog"
+      class="
+        theme-drawer__dialog
+        {%- if block_settings.filter_style == 'vertical' %} max-[769px]:[--theme-drawer-width:100%] max-[769px]:[--theme-drawer-padding:1rem] max-[769px]:border-l-0 max-[769px]:backdrop:bg-transparent max-[769px]:[&.theme-drawer\_\_dialog--opening]:animate-spy-sheet-in max-[769px]:[&.theme-drawer\_\_dialog--closing]:animate-spy-sheet-out{% endif %}
+      "
       aria-labelledby="filters-drawer-heading"
     >
       {% assign form_component = 'FacetFiltersFormComponent--' | append: section.id | append: '-overflow' %}
@@ -460,8 +472,9 @@
             </button>
           </div>
 
+          {% comment %} Source: 16px above the first group; its header row brings 11.2px {% endcomment %}
           <scroll-hint
-            class="facets-drawer__filters"
+            class="facets-drawer__filters{% if block_settings.filter_style == 'vertical' %} max-[769px]:pt-[4.8px]{% endif %}"
           >
             {% if block_settings.enable_filtering %}
               {% render 'filter-remove-buttons',

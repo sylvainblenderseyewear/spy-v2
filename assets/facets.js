@@ -1,6 +1,7 @@
 import { sectionRenderer } from '@theme/section-renderer';
 import { Component } from '@theme/component';
-import { debounce, mediaQueryLarge, startViewTransition } from '@theme/utilities';
+import { debounce, startViewTransition } from '@theme/utilities';
+import { scrollTo as scrollPageTo } from '@theme/scroll-container';
 import { convertMoneyToMinorUnits, formatMoney } from '@theme/money-formatting';
 import { CollectionUpdateEvent, SearchUpdateEvent, StandardEvents } from '@shopify/events';
 
@@ -17,6 +18,28 @@ const SEARCH_QUERY = 'q';
 const VERTICAL_PANEL_ID = 'vertical-filters-panel';
 
 /**
+ * The phone bar and drawer run up to 768px, like the source (its 768.98px break).
+ * @type {MediaQueryList}
+ */
+const sidebarQuery = matchMedia('(min-width: 769px)');
+
+/**
+ * Filter and sort part of an address. The page number is left out: paging adds
+ * its own history steps, and those must not redraw the grid.
+ * @param {string} href
+ * @returns {string}
+ */
+function filterStateOf(href) {
+  const params = new URL(href, window.location.href).searchParams;
+  params.delete('page');
+  params.sort();
+  return params.toString();
+}
+
+/** Filter state the grid shows now. */
+let shownFilterState = filterStateOf(window.location.href);
+
+/**
  * Handles the main facets form functionality
  *
  * @typedef {Object} FacetsFormRefs
@@ -30,18 +53,18 @@ class FacetsFormComponent extends Component {
 
   connectedCallback() {
     super.connectedCallback();
-    // In vertical filter mode the in-page filters take over at ≥750px, so a
+    // In vertical filter mode the in-page filters take over at ≥769px, so a
     // drawer left open across a mobile→desktop resize would render duplicate
     // filter UI. `data-filter-style` is only set on the drawer variant (see
     // blocks/filters.liquid), so matching "vertical" here uniquely targets it.
     if (this.dataset.filterStyle === 'vertical') {
-      mediaQueryLarge.addEventListener('change', this.#onBreakpointChange);
+      sidebarQuery.addEventListener('change', this.#onBreakpointChange);
     }
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    mediaQueryLarge.removeEventListener('change', this.#onBreakpointChange);
+    sidebarQuery.removeEventListener('change', this.#onBreakpointChange);
   }
 
   #onBreakpointChange = (/** @type {MediaQueryListEvent} */ event) => {
@@ -106,6 +129,22 @@ class FacetsFormComponent extends Component {
     }
 
     history.pushState({ urlParameters: urlParameters.toString() }, '', url.toString());
+    shownFilterState = filterStateOf(url.toString());
+  }
+
+  /**
+   * Draws the section again for the current address. Used after Back or Forward,
+   * which change the address but not the grid.
+   * @returns {Promise<void>}
+   */
+  renderFromURL() {
+    const renderPromise = this.#updateSection();
+    if (this.dataset.pageType === 'search') {
+      this.#dispatchSearchUpdateEvent(renderPromise);
+    } else {
+      this.#dispatchCollectionUpdateEvent(renderPromise);
+    }
+    return renderPromise;
   }
 
   /**
@@ -129,11 +168,11 @@ class FacetsFormComponent extends Component {
     const restorePanelState = this.#capturePanelState();
     const viewTransition = !this.closest('dialog');
 
-    const rendered = viewTransition
-      ? startViewTransition(() => sectionRenderer.renderSection(this.sectionId), ['product-grid'])
-      : sectionRenderer.renderSection(this.sectionId).then(() => {});
+    // Restore before the transition shows the new grid: after it, the sidebar
+    // blinked shut for ~0.3s and the grid slid left and back
+    const render = () => sectionRenderer.renderSection(this.sectionId).then(() => restorePanelState());
 
-    return rendered.then(() => restorePanelState());
+    return viewTransition ? startViewTransition(render, ['product-grid']) : render();
   }
 
   /**
@@ -237,6 +276,7 @@ class FacetsFormComponent extends Component {
    */
   updateFiltersByURL(url) {
     history.pushState('', '', url);
+    shownFilterState = filterStateOf(url);
     const renderPromise = this.#updateSection();
     if (this.dataset.pageType === 'search') {
       this.#dispatchSearchUpdateEvent(renderPromise);
@@ -284,6 +324,28 @@ class FacetsFormComponent extends Component {
 if (!customElements.get('facets-form-component')) {
   customElements.define('facets-form-component', FacetsFormComponent);
 }
+
+// Back/Forward after a filter changes the address but not the grid, so draw it again
+window.addEventListener('popstate', () => {
+  const state = filterStateOf(window.location.href);
+  if (state === shownFilterState) return;
+  // Rebuy draws its own search results and handles their history
+  if (document.documentElement.dataset.searchEngine === 'rebuy') return;
+
+  const form = document.querySelector('facets-form-component');
+  if (!(form instanceof FacetsFormComponent)) return;
+
+  shownFilterState = state;
+  const scrollTop = history.state?.scrollTop;
+  form.renderFromURL().then(
+    () => {
+      // The grid height changed after scroll-container put the old spot back
+      if (Number.isFinite(scrollTop)) scrollPageTo({ top: scrollTop, behavior: 'instant' });
+    },
+    // Like the source: load the page again when the redraw fails
+    () => window.location.reload()
+  );
+});
 
 /**
  * @typedef {Object} FacetInputsRefs
@@ -937,7 +999,7 @@ class SortingFilterComponent extends Component {
       this.closest('facets-form-component') || this.closest('.shopify-section')?.querySelector('facets-form-component');
 
     if (!(facetsForm instanceof FacetsFormComponent)) return;
-    const isMobile = window.innerWidth < 750;
+    const isMobile = !sidebarQuery.matches;
 
     const shouldDisable = this.dataset.shouldUseSelectOnMobile === 'true';
 

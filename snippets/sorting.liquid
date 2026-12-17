@@ -96,7 +96,7 @@
   <div
     class="
       sorting-filter__container {% if should_use_select_on_mobile %} desktop:hidden {% else %} hidden {% endif %}
-      {%- if is_mobile_bar %} m-0 h-9 w-full items-center border border-solid border-spy-input-border bg-white p-0{% endif %}
+      {%- if is_mobile_bar %} m-0 h-9 w-full items-center border border-solid border-spy-input-border bg-white p-0 max-[769px]:flex{% endif %}
     "
   >
     <label
@@ -164,7 +164,7 @@
       ref="details"
       id="Sorting-{{ section_id }}"
       data-default-sort-by="{{ default_sort_by }}"
-      class="facets__panel {% if should_use_select_on_mobile %} mobile:hidden {% endif %}"
+      class="facets__panel {% if should_use_select_on_mobile %} mobile:hidden max-[769px]:hidden {% endif %}"
       data-auto-close-details="desktop,mobile"
       on:toggle="/handleToggle"
     >

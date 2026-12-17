@@ -126,6 +126,16 @@
     }
   }
 
+  /* Phone filter panel rises from the bottom (source: transform .2s ease-in-out) */
+  --animate-spy-sheet-in: spy-sheet-in 0.2s ease-in-out;
+  --animate-spy-sheet-out: spy-sheet-in 0.2s ease-in-out reverse forwards;
+
+  @keyframes spy-sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
   --animate-spy-cart-pop: spy-cart-bubble-pop 0.3s ease-out;
 
   @keyframes spy-cart-bubble-pop {

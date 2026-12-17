@@ -1,8 +1,11 @@
 {%- doc -%}
-  Renders the source's "Category" refinement — a list of top-level category
-  links, not a Shopify facet. Sits first in the filter sidebar.
+  Renders the source's "Category" refinement — category links from a menu,
+  not a Shopify facet. Sits first in the filter sidebar.
 
-  @param {object} menu - The link list to render (top level only)
+  Like the source, it lists the level this page sits on: the top categories on a
+  top page, the parent's children on a sub page. Pages not in the menu get the top list.
+
+  @param {object} menu - The link list to read
   @param {string} label - Group heading
   @param {string} sectionId - The section ID, for a unique details id
   @param {string} [suffix] - Extra id suffix so the panel and drawer don't clash
@@ -10,6 +13,58 @@
 {%- enddoc -%}
 
 {%- liquid
+  # Bold one category only. Shopify's link.child_active is true for every parent
+  # holding this page, so "Collections" (Sun, Snow, Moto) lit up next to the real one.
+  # Rule: a top link that is this page wins; else the first parent with this page under it.
+  assign current_path = request.path | downcase
+  assign list_links = menu.links
+  assign current_index = 0
+  for link in menu.links
+    assign link_path = link.url | split: '?' | first | downcase
+    if link_path == current_path
+      assign current_index = forloop.index
+      break
+    endif
+  endfor
+
+  if current_index == 0
+    for link in menu.links
+      for child in link.links
+        assign child_path = child.url | split: '?' | first | downcase
+        if child_path == current_path
+          assign list_links = link.links
+          assign current_index = forloop.index
+          break
+        endif
+      endfor
+      if current_index > 0
+        break
+      endif
+    endfor
+  endif
+
+  # Menus allow a third level
+  if current_index == 0
+    for link in menu.links
+      for child in link.links
+        for grandchild in child.links
+          assign grandchild_path = grandchild.url | split: '?' | first | downcase
+          if grandchild_path == current_path
+            assign list_links = child.links
+            assign current_index = forloop.index
+            break
+          endif
+        endfor
+        if current_index > 0
+          break
+        endif
+      endfor
+      if current_index > 0
+        break
+      endif
+    endfor
+  endif
+
   # On search, a category shows only when one of the hits sits in its collection
   if hits != nil
     # Menu items are plain URLs, so match on the collection handle
@@ -21,7 +76,7 @@
     endfor
 
     assign kept_titles = '~|~'
-    for link in menu.links
+    for link in list_links
       assign link_path = link.url | split: '?' | first
       unless link_path contains '/collections/'
         continue
@@ -33,38 +88,9 @@
       endif
     endfor
   endif
-
-  # Bold one category only. Shopify's link.child_active is true for every parent
-  # holding this page, so "Collections" (Sun, Snow, Moto) lit up next to the real one.
-  # Rule: the link that is this page wins; else the first parent with this page under it.
-  assign current_path = request.path | downcase
-  assign current_title = nil
-  assign current_is_page = false
-  for link in menu.links
-    assign link_path = link.url | split: '?' | first | downcase
-    if link_path == current_path
-      assign current_title = link.title
-      assign current_is_page = true
-      break
-    endif
-  endfor
-  if current_title == nil
-    for link in menu.links
-      for child in link.links
-        assign child_path = child.url | split: '?' | first | downcase
-        if child_path == current_path
-          assign current_title = link.title
-          break
-        endif
-      endfor
-      if current_title != nil
-        break
-      endif
-    endfor
-  endif
 -%}
 
-{% if menu != blank and menu.links.size > 0 and kept_titles != '~|~' %}
+{% if menu != blank and list_links.size > 0 and kept_titles != '~|~' %}
   <details
     id="Facet-Details-{{ sectionId }}-spy-category-{{ suffix | default: 'panel' }}"
     class="facets__panel group mb-6"
@@ -87,7 +113,7 @@
     </summary>
 
     <ul class="m-0 list-none p-0">
-      {% for link in menu.links %}
+      {% for link in list_links %}
         {% liquid
           if hits != nil
             assign link_probe = '~|~' | append: link.title | append: '~|~'
@@ -97,23 +123,30 @@
           endif
 
           assign is_current = false
-          if current_title != nil and link.title == current_title
+          if forloop.index == current_index
             assign is_current = true
           endif
         %}
         <li class="m-0 p-0">
-          <a
-            class="
-              block text-[16px] leading-[22.4px] text-spy-ink no-underline
-              {%- if is_current %} font-semibold{% else %} font-normal{% endif %}
-            "
-            href="{{ link.url }}"
-            {% if is_current %}
-              aria-current="{% if current_is_page %}page{% else %}true{% endif %}"
-            {% endif %}
-          >
-            {{- link.title -}}
-          </a>
+          {% comment %} A "#" item is a label, as in the header menu: no dead link {% endcomment %}
+          {% if link.url == '#' or link.url == blank %}
+            <span class="block text-[16px] font-normal leading-[22.4px] text-spy-ink">
+              {{- link.title -}}
+            </span>
+          {% else %}
+            <a
+              class="
+                block text-[16px] leading-[22.4px] text-spy-ink no-underline
+                {%- if is_current %} font-semibold{% else %} font-normal{% endif %}
+              "
+              href="{{ link.url }}"
+              {% if is_current %}
+                aria-current="page"
+              {% endif %}
+            >
+              {{- link.title -}}
+            </a>
+          {% endif %}
         </li>
       {% endfor %}
     </ul>
