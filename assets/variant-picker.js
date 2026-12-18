@@ -20,8 +20,11 @@ export default class VariantPicker extends Component {
   /** @type {string | undefined} */
   #pendingRequestUrl;
 
-  /** @type {AbortController | undefined} */
-  #abortController;
+  /**
+   * SPY: the newest pick. An older pick's answer is dropped when it lands.
+   * @type {ReturnType<typeof ProductSelectEvent.createPromise> | undefined}
+   */
+  #latestPick;
 
   /** @type {number[][]} */
   #checkedIndices = [];
@@ -305,11 +308,14 @@ export default class VariantPicker extends Component {
    * @param {string} [optionValueId] - The selected option value ID for event detail.
    */
   fetchUpdatedSection(requestUrl, morphElementSelector, optionValueId = '') {
-    // We use this to abort the previous fetch request if it's still pending.
-    this.#abortController?.abort();
-    this.#abortController = new AbortController();
+    // SPY: fast size taps start a new pick before the last answer is in. We don't abort the
+    // old fetch: Noibu logs every abort as an error (#646, #647, #723, Dec 2026). The old
+    // pick still fails as an AbortError, so its listeners stay quiet, as before.
+    this.#latestPick?.reject(new DOMException('A newer pick replaced this one.', 'AbortError'));
 
     const deferredEventPromise = ProductSelectEvent.createPromise();
+    this.#latestPick = deferredEventPromise;
+    const isLatest = () => this.#latestPick === deferredEventPromise;
     const selectedOptions = this.getAllSelectedOptions();
 
     this.dispatchEvent(
@@ -327,9 +333,10 @@ export default class VariantPicker extends Component {
       })
     );
 
-    fetch(requestUrl, { signal: this.#abortController.signal })
+    fetch(requestUrl)
       .then((response) => response.text())
       .then((responseText) => {
+        if (!isLatest()) return;
         this.#pendingRequestUrl = undefined;
         const html = new DOMParser().parseFromString(responseText, 'text/html');
         // Defer is only useful for the initial rendering of the page. Remove it here.
@@ -411,6 +418,7 @@ export default class VariantPicker extends Component {
         });
       })
       .catch((error) => {
+        if (!isLatest()) return;
         deferredEventPromise.reject(error);
         if (error.name === 'AbortError') {
           console.warn('Fetch aborted by user');
