@@ -1,8 +1,10 @@
-// Quick View dialog: any [data-spy-qv="handle"] opens the shell in
-// spy-quick-view.liquid and fills it with the spy-quick-view-content section.
-// The gallery arrows, the colour picker and the size/lens buttons are wired after each fetch.
+// Quick View dialog: any [data-spy-qv="handle"] opens the shell in spy-quick-view.liquid
+// and fills it from the quick-view product template, so the theme editor controls it.
+// The gallery arrows, the colour picker, the size/lens buttons and the Yotpo stars are
+// wired after each fetch.
 (() => {
-  const SECTION = 'spy-quick-view-content';
+  // templates/product.quick-view.json, shown with the light layout/spy-quick-view.liquid
+  const VIEW = 'quick-view';
 
   const root = document.querySelector('[data-spy-qv-root]');
   if (!root) return;
@@ -23,6 +25,8 @@
   let lastTrigger = null;
   let loadId = 0;
   let shownSwatch = null;
+  // Id of the template's section, learned from the first answer
+  let sectionId = null;
   const cache = new Map();
 
   const message = (text) =>
@@ -126,6 +130,28 @@
       if ('open' in root.dataset) document.body.style.overflow = 'hidden';
     });
 
+  /* ── fetch ───────────────────────────────────────────────────────────── */
+
+  // The first answer is the whole light page. It names the section, so later loads ask
+  // for that section only. '' means the product is off sale.
+  const request = async (handle, query) => {
+    const url = `/products/${handle}?${query ? `${query}&` : ''}view=${VIEW}`;
+    if (sectionId) {
+      const response = await fetch(`${url}&section_id=${sectionId}`);
+      if (response.ok) return response.text();
+      // Stale id (or a hiccup): ask for the whole page again
+      sectionId = null;
+    }
+    const response = await fetch(url);
+    if (response.status === 404) {
+      // An off-sale product has no page: skip the 404 page's body
+      response.body?.cancel().catch(() => {});
+      return '';
+    }
+    if (!response.ok) throw new Error(response.statusText);
+    return response.text();
+  };
+
   /* ── open / close ────────────────────────────────────────────────────── */
 
   // `picked` is set when a size/lens button or a swatch asked for this load: the dialog
@@ -148,6 +174,8 @@
       runScripts();
       bindColorPicker();
       bindOptions(handle);
+      // Yotpo scans the page once, so have it draw the new star rating
+      window.yotpo?.refreshWidgets?.();
       if (picked) {
         if (picked.option) {
           const selector = `input[data-spy-qv-option="${picked.option}"][value="${CSS.escape(picked.value)}"]`;
@@ -170,23 +198,20 @@
     // A size/lens pick keeps the current content up until the new one arrives
     if (!picked) body.innerHTML = message('Loading&hellip;');
 
-    fetch(`/products/${handle}?${query ? `${query}&` : ''}section_id=${SECTION}`)
-      .then((response) => {
-        if (!response.ok) throw new Error(response.statusText);
-        return response.text();
-      })
+    request(handle, query)
       .then((html) => {
-        const section = new DOMParser().parseFromString(html, 'text/html').querySelector('.shopify-section');
-        // Shopify answers 200 for a product that went off sale, but with no product in it
-        if (section?.querySelector('[data-spy-qv-product][data-product-id=""]')) {
+        const product = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-spy-qv-product]');
+        const section = product?.closest('.shopify-section');
+        // Off sale: a 404, or a 200 with an empty product. No product at all: same message.
+        if (!section || !product.dataset.productId) {
           if (id !== loadId) return;
           if (picked?.swatch) keepShown(picked.swatch);
           else body.innerHTML = message('Could not load this product.');
           return;
         }
-        const markup = section ? section.innerHTML : html;
-        cache.set(key, markup);
-        render(markup);
+        sectionId ||= section.id.replace(/^shopify-section-/, '');
+        cache.set(key, section.innerHTML);
+        render(section.innerHTML);
       })
       .catch(() => {
         if (id !== loadId) return;
@@ -257,6 +282,21 @@
         },
         () => {}
       );
+    },
+    true
+  );
+
+  // Yotpo's own star click scrolls to a review list on this page: there is none on a PLP,
+  // and on a PDP it is the page behind the dialog. Open the product's reviews instead.
+  window.addEventListener(
+    'click',
+    (event) => {
+      const stars = event.target.closest?.('.yotpo.bottomLine');
+      const url = pdpLink?.getAttribute('href');
+      if (!stars || !body.contains(stars) || !url || url === '#') return;
+      event.preventDefault();
+      event.stopPropagation();
+      window.location.assign(`${url}#spy-reviews`);
     },
     true
   );

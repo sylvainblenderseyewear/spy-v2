@@ -52,8 +52,8 @@ Same as default PDP, plus:
 | Collection SEO Copy | `sections/spy-collection-seo.liquid` | `collection.seo_content` (rich_text) |
 | Collection Story | `sections/spy-collection-story.liquid` | `collection.story` → `collection_story.hero`, `.hero_mobile`, `.headline`, `.body`, `.featured_products` |
 | ~~Compare Bar~~ (removed from `collection.json`) | `sections/spy-compare.liquid` | localStorage (JS-driven) |
-| Quick View Modal | `sections/spy-quick-view.liquid` | — (modal shell; content fetched via section rendering API) |
-| Quick View Content | `sections/spy-quick-view-content.liquid` | `spec.vlt_percent`, `spec.lens_category`, `spec.base_tint`, `spec.mirror_tint`, `spec.polarized`, `spec.technologies`, `product.options_with_values`, `product.variants`; gallery stickers from `badge::` product tags (`snippets/spy-tech-badges.liquid`, 50px) |
+| Quick View Modal | `sections/spy-quick-view.liquid` | — (modal shell; content fetched from `templates/product.quick-view.json` with `?view=quick-view`, light `layout/spy-quick-view.liquid`) |
+| Quick View Content | `sections/spy-quick-view-content.liquid` (main section of `product.quick-view.json`; static blocks editable in the theme editor) | star rating = static `spy-app-embed` (`yotpo_bottomline`, `yotpo.product_id`, same as the PDP); `spec.vlt_percent`, `spec.lens_category`, `spec.base_tint`, `spec.mirror_tint`, `spec.polarized`, `spec.technologies`, `product.options_with_values`, `product.variants`; gallery stickers from `badge::` product tags (`snippets/spy-tech-badges.liquid`, 50px) |
 
 ---
 

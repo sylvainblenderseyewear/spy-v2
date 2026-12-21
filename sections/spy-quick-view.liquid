@@ -1,6 +1,6 @@
 {%- comment -%}
   Quick View shell — the empty dialog every PLP card opens. spy-quick-view.js
-  fills the body from the spy-quick-view-content section.
+  fills the body from the quick-view product template (templates/product.quick-view.json).
 
   Geometry follows the source modal: a light grey veil (#e6e6e6 at 60%, not a
   black scrim), a white sheet centred in the viewport, and Bootstrap's width
@@ -68,6 +68,10 @@
 {
   "name": "Quick View Modal",
   "settings": [
+    {
+      "type": "paragraph",
+      "content": "The pop-up's content (stars, Size Chart, stock, Add to cart, badges) is edited in the product template quick-view."
+    },
     {
       "type": "text",
       "id": "full_details_label",

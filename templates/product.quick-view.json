@@ -1,0 +1,59 @@
+{
+  "layout": "spy-quick-view",
+  "sections": {
+    "main": {
+      "type": "spy-quick-view-content",
+      "blocks": {
+        "qv-rating": {
+          "type": "spy-app-embed",
+          "name": "Star rating",
+          "static": true,
+          "settings": {
+            "embed": "yotpo_bottomline",
+            "legacy_id_metafield": "yotpo.product_id"
+          },
+          "blocks": {}
+        },
+        "qv-frame-summary": {
+          "type": "spy-frame-summary",
+          "name": "Frame and lens",
+          "static": true,
+          "settings": {},
+          "blocks": {}
+        },
+        "qv-fit-guide": {
+          "type": "spy-frame-fit-guide",
+          "name": "Size Chart",
+          "static": true,
+          "settings": {},
+          "blocks": {}
+        },
+        "qv-stock": {
+          "type": "spy-stock-status",
+          "name": "Stock",
+          "static": true,
+          "settings": {},
+          "blocks": {}
+        },
+        "qv-buy-buttons": {
+          "type": "buy-buttons",
+          "name": "Add to cart",
+          "static": true,
+          "settings": {},
+          "blocks": {}
+        },
+        "qv-trust-badges": {
+          "type": "spy-trust-badges",
+          "name": "Trust badges",
+          "static": true,
+          "settings": {
+            "badge_3_link_url": "/pages/offers-and-conditions"
+          },
+          "blocks": {}
+        }
+      },
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}

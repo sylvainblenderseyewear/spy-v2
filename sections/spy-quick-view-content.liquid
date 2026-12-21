@@ -1,6 +1,8 @@
 {%- comment -%}
-  Quick View body — fetched by spy-quick-view.js with ?section_id= and dropped
-  into the dialog shell.
+  Quick View body: the main section of templates/product.quick-view.json.
+  spy-quick-view.js fetches it with ?view=quick-view and drops it into the dialog
+  shell. Its static blocks (stars, frame line, Size Chart, stock, buy buttons,
+  badges) are edited or hidden in the theme editor, under Products > quick-view.
 
   Same two-column split as the source: gallery on 7/12, product info on 5/12,
   stacked under 769px. The info column is the PDP column trimmed to what the
@@ -144,7 +146,8 @@
             <span>{{ variant.price | money }}</span>
           {%- endif -%}
         </div>
-        {% content_for 'block', type: 'spy-rating', id: 'qv-rating', closest.product: p %}
+        {%- comment -%} Yotpo stars, set up like the PDP price row. spy-quick-view.js asks Yotpo to draw them {%- endcomment -%}
+        {% content_for 'block', type: 'spy-app-embed', id: 'qv-rating', closest.product: p %}
       </div>
 
       <hr class="my-4 h-px border-none bg-[color:var(--color-spy-border)]">
@@ -264,10 +267,10 @@
       </div>
 
       {%- comment -%}
-        The dialog cannot reach the PDP block's settings, so it carries its own
-        copy of the reinsurance rows. Keep the two in step when the promise changes.
+        Reinsurance rows: the PDP's block, with its own settings in the quick-view
+        template. Keep the two in step when the promise changes.
       {%- endcomment -%}
-      {%- render 'spy-trust-badges', settings: section.settings -%}
+      {% content_for 'block', type: 'spy-trust-badges', id: 'qv-trust-badges' %}
     </div>
   </div>
 </div>
@@ -276,32 +279,10 @@
 {
   "name": "Quick View Content",
   "settings": [
-    { "type": "header", "content": "Badge 1" },
-    { "type": "text", "id": "badge_1_text", "label": "Text", "default": "Free Standard Shipping on all orders" },
-    { "type": "text", "id": "badge_1_link_text", "label": "Inline link text" },
-    { "type": "text", "id": "badge_1_link_url", "label": "Inline link URL" },
-    { "type": "header", "content": "Badge 2" },
-    { "type": "text", "id": "badge_2_text", "label": "Text", "default": "Easy Returns for 45 days" },
-    { "type": "text", "id": "badge_2_link_text", "label": "Inline link text" },
-    { "type": "text", "id": "badge_2_link_url", "label": "Inline link URL" },
-    { "type": "header", "content": "Badge 3" },
-    { "type": "text", "id": "badge_3_text", "label": "Text", "default": "Discount calculated on the original price." },
-    { "type": "text", "id": "badge_3_link_text", "label": "Inline link text", "default": "See conditions" },
-    { "type": "text", "id": "badge_3_link_url", "label": "Inline link URL", "default": "/pages/offers-and-conditions" },
-    { "type": "header", "content": "Badge 4" },
-    { "type": "text", "id": "badge_4_text", "label": "Text", "default": "Pay in 4 installments with no fees using" },
     {
-      "type": "select",
-      "id": "badge_4_logo",
-      "label": "Inline logo",
-      "options": [
-        { "value": "none", "label": "None" },
-        { "value": "paypal", "label": "PayPal" }
-      ],
-      "default": "paypal"
-    },
-    { "type": "header", "content": "Badge 5" },
-    { "type": "text", "id": "badge_5_text", "label": "Text", "default": "Lifetime warranty on all sunglasses" }
+      "type": "paragraph",
+      "content": "Fills the Quick View pop-up on every page. Edit or hide each part in the blocks below. Never assign a product to this template: its page would show only this content."
+    }
   ]
 }
 {% endschema %}
