@@ -134,7 +134,9 @@
               {{- link.title -}}
             </span>
           {% else %}
+            {% comment %} facets.js swaps in another collection like a filter: no reload {% endcomment %}
             <a
+              data-spy-category-link
               class="
                 block text-[16px] leading-[22.4px] text-spy-ink no-underline
                 {%- if is_current %} font-semibold{% else %} font-normal{% endif %}

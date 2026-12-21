@@ -1,9 +1,10 @@
 import { sectionRenderer } from '@theme/section-renderer';
 import { Component } from '@theme/component';
+import { morph, MORPH_OPTIONS } from '@theme/morph';
 import { debounce, startViewTransition } from '@theme/utilities';
 import { scrollTo as scrollPageTo } from '@theme/scroll-container';
 import { convertMoneyToMinorUnits, formatMoney } from '@theme/money-formatting';
-import { CollectionUpdateEvent, SearchUpdateEvent, StandardEvents } from '@shopify/events';
+import { CollectionUpdateEvent, PageViewEvent, SearchUpdateEvent, StandardEvents } from '@shopify/events';
 
 /**
  * Search query parameter.
@@ -24,20 +25,33 @@ const VERTICAL_PANEL_ID = 'vertical-filters-panel';
 const sidebarQuery = matchMedia('(min-width: 769px)');
 
 /**
- * Filter and sort part of an address. The page number is left out: paging adds
- * its own history steps, and those must not redraw the grid.
+ * What an address shows: the collection plus its filters and sort. The page number
+ * is left out: paging adds its own history steps, and those must not redraw the grid.
  * @param {string} href
  * @returns {string}
  */
-function filterStateOf(href) {
-  const params = new URL(href, window.location.href).searchParams;
-  params.delete('page');
-  params.sort();
-  return params.toString();
+function stateOf(href) {
+  const url = new URL(href, window.location.href);
+  url.searchParams.delete('page');
+  url.searchParams.sort();
+  return `${url.pathname}?${url.searchParams}`;
 }
 
-/** Filter state the grid shows now. */
-let shownFilterState = filterStateOf(window.location.href);
+/** What the page shows now. */
+let shownState = stateOf(window.location.href);
+
+/**
+ * The Category switch in progress, if any. Filter redraws wait for it, so a filter
+ * picked meanwhile lands on the new collection.
+ * @type {Promise<unknown>}
+ */
+let pageSwap = Promise.resolve();
+
+/** @type {AbortController | undefined} */
+let pageRequest;
+
+/** Script files this page has run, for the Category switch check */
+const ranScripts = new Set();
 
 /**
  * Handles the main facets form functionality
@@ -129,7 +143,7 @@ class FacetsFormComponent extends Component {
     }
 
     history.pushState({ urlParameters: urlParameters.toString() }, '', url.toString());
-    shownFilterState = filterStateOf(url.toString());
+    shownState = stateOf(url.toString());
   }
 
   /**
@@ -145,6 +159,30 @@ class FacetsFormComponent extends Component {
       this.#dispatchCollectionUpdateEvent(renderPromise);
     }
     return renderPromise;
+  }
+
+  /**
+   * Shows another collection in place, like a filter change: no reload, and the
+   * panel, its open groups and focus stay. The address must already point there.
+   * @param {string} url - The collection address
+   * @returns {Promise<void>}
+   */
+  showCollection(url) {
+    const status = pageStatus();
+    const viewTransition = !this.closest('dialog');
+    const swap = loadCollectionPage(url).then((page) => {
+      const restorePanelState = this.#capturePanelState();
+      const update = () => {
+        swapPage(page);
+        restorePanelState();
+      };
+      return viewTransition ? startViewTransition(update, ['product-grid']) : update();
+    });
+    pageSwap = swap.catch(() => {});
+    return swap.then(() => {
+      status.textContent = document.title;
+      announcePageView();
+    });
   }
 
   /**
@@ -172,7 +210,8 @@ class FacetsFormComponent extends Component {
     // blinked shut for ~0.3s and the grid slid left and back
     const render = () => sectionRenderer.renderSection(this.sectionId).then(() => restorePanelState());
 
-    return viewTransition ? startViewTransition(render, ['product-grid']) : render();
+    // After a Category switch lands: the section id may be the new template's
+    return pageSwap.then(() => (viewTransition ? startViewTransition(render, ['product-grid']) : render()));
   }
 
   /**
@@ -219,7 +258,8 @@ class FacetsFormComponent extends Component {
           ?.setAttribute('aria-expanded', 'true');
       }
 
-      const root = sectionDomId ? document.getElementById(sectionDomId) : null;
+      // Same element after a Category switch, though its id may change
+      const root = section?.isConnected ? section : sectionDomId ? document.getElementById(sectionDomId) : null;
       if (root && wasOpen.size) {
         for (const el of root.querySelectorAll('accordion-custom.facets__item')) {
           if (!wasOpen.has(keyOf(el))) continue;
@@ -276,7 +316,7 @@ class FacetsFormComponent extends Component {
    */
   updateFiltersByURL(url) {
     history.pushState('', '', url);
-    shownFilterState = filterStateOf(url);
+    shownState = stateOf(url);
     const renderPromise = this.#updateSection();
     if (this.dataset.pageType === 'search') {
       this.#dispatchSearchUpdateEvent(renderPromise);
@@ -325,26 +365,198 @@ if (!customElements.get('facets-form-component')) {
   customElements.define('facets-form-component', FacetsFormComponent);
 }
 
-// Back/Forward after a filter changes the address but not the grid, so draw it again
+/**
+ * Morph key that ignores the template number in section ids, so the panel and its
+ * groups keep their state when the new collection uses the other template.
+ * @param {Node} node
+ * @returns {string | undefined}
+ */
+function keyAcrossTemplates(node) {
+  return node instanceof Element && node.id ? node.id.replace(/template--\d+__/g, 'template--__') : undefined;
+}
+
+/**
+ * Loads a collection page to swap in. A newer switch cancels this one.
+ * @param {string} url
+ * @returns {Promise<Document>}
+ */
+async function loadCollectionPage(url) {
+  pageRequest?.abort();
+  const request = (pageRequest = new AbortController());
+  const response = await fetch(url, { signal: request.signal });
+  if (!response.ok) throw new Error(`Collection page answered ${response.status}`);
+  const html = await response.text();
+  if (request.signal.aborted) throw new DOMException('A newer switch took over', 'AbortError');
+
+  const page = new DOMParser().parseFromString(html, 'text/html');
+  const main = page.getElementById('MainContent');
+  if (!main?.dataset.template?.startsWith('collection') || !main.querySelector('facets-form-component')) {
+    throw new Error('Not a collection page');
+  }
+  // Swapped-in scripts don't run, so this page must have run them already. A swap
+  // can drop a tag whose script ran, so keep every one seen.
+  for (const script of document.scripts) if (script.src) ranScripts.add(script.src);
+  for (const script of main.querySelectorAll('script[src]')) {
+    if (!(script instanceof HTMLScriptElement) || script.closest('.shopify-app-block')) continue;
+    if (!ranScripts.has(script.src)) throw new Error(`Needs a script this page lacks: ${script.src}`);
+  }
+  return page;
+}
+
+/**
+ * Puts another collection page's content, title and links in place of this one's.
+ * @param {Document} page - From loadCollectionPage
+ */
+function swapPage(page) {
+  const main = document.getElementById('MainContent');
+  const newMain = page.getElementById('MainContent');
+  if (!main || !newMain) return;
+
+  // Quick View moved its dialog to <body> at load and keeps using that one
+  for (const root of newMain.querySelectorAll('[data-spy-qv-root]')) {
+    root.closest('.shopify-section')?.setAttribute('data-spy-qv-shell', '');
+    root.remove();
+  }
+
+  // Pair sections by place and never move one: a moved filter section takes the
+  // open phone panel out of the top layer, and the header then covers it
+  const sectionsOf = (/** @type {Element} */ root) =>
+    [...root.children].filter((child) => child.classList.contains('shopify-section'));
+  const oldSections = sectionsOf(main);
+  const newSections = sectionsOf(newMain);
+
+  // The layout adds a hidden H1 when the content has none
+  for (const heading of main.querySelectorAll(':scope > h1')) heading.remove();
+  main.prepend(...newMain.querySelectorAll(':scope > h1'));
+
+  newSections.forEach((newSection, index) => {
+    const oldSection = oldSections[index];
+    if (!oldSection) {
+      main.append(newSection);
+      return;
+    }
+    morph(oldSection, newSection, { ...MORPH_OPTIONS, getNodeKey: keyAcrossTemplates });
+    // The morph keeps the wrapper itself, so bring its id and classes over
+    for (const { name } of [...oldSection.attributes]) {
+      if (!newSection.hasAttribute(name)) oldSection.removeAttribute(name);
+    }
+    for (const { name, value } of [...newSection.attributes]) oldSection.setAttribute(name, value);
+  });
+  for (const extra of oldSections.slice(newSections.length)) extra.remove();
+
+  main.dataset.template = newMain.dataset.template;
+
+  document.title = page.title;
+  for (const [selector, attribute] of [
+    ['link[rel="canonical"]', 'href'],
+    ['meta[name="description"]', 'content'],
+  ]) {
+    const value = page.querySelector(selector)?.getAttribute(attribute);
+    if (value != null) document.querySelector(selector)?.setAttribute(attribute, value);
+  }
+}
+
+/**
+ * A page load reads its title to screen readers; a Category switch says it here.
+ * Made before the switch loads, so the region is in place when the text lands.
+ * @returns {HTMLElement}
+ */
+function pageStatus() {
+  let status = document.getElementById('spy-page-status');
+  if (!status) {
+    status = document.createElement('p');
+    status.id = 'spy-page-status';
+    status.className = 'visually-hidden';
+    status.setAttribute('role', 'status');
+    document.body.append(status);
+  }
+  return status;
+}
+
+/** Sends the view events a page load sends (page-view-event.js, collection-component) */
+function announcePageView() {
+  const main = document.getElementById('MainContent');
+  document.dispatchEvent(
+    new PageViewEvent({
+      page: { template: main?.dataset.template ?? '', title: document.title, url: window.location.href },
+    })
+  );
+  const collection = document.querySelector('collection-component');
+  if (collection && 'dispatchViewEvent' in collection && typeof collection.dispatchViewEvent === 'function') {
+    collection.dispatchViewEvent();
+  }
+}
+
+/**
+ * Where a Category link goes when it can switch in place: from one collection to
+ * another. Filters and sort carry over, like stacked filters.
+ * @param {HTMLAnchorElement} link
+ * @returns {string | null}
+ */
+function categoryURL(link) {
+  const here = new URL(window.location.href);
+  const url = new URL(link.href);
+  const isCollection = (/** @type {string} */ path) => /\/collections\/[^/]+\/?$/.test(path);
+  if (url.origin !== here.origin || !isCollection(url.pathname) || !isCollection(here.pathname)) return null;
+
+  const own = new Set(url.searchParams.keys());
+  for (const [key, value] of here.searchParams) {
+    if ((key.startsWith('filter.') || key === 'sort_by') && !own.has(key)) url.searchParams.append(key, value);
+  }
+  return url.toString();
+}
+
+/**
+ * Like the source: load the page normally when an in-place redraw fails. Not when a
+ * newer switch replaced it.
+ * @param {unknown} error
+ */
+function reloadUnlessReplaced(error) {
+  if (error instanceof DOMException && error.name === 'AbortError') return;
+  window.location.reload();
+}
+
+// Category links switch the collection in place, like a filter: the panel stays open
+document.addEventListener('click', (event) => {
+  if (event.defaultPrevented || event.button !== 0) return;
+  // Ctrl/Cmd/Shift/Alt keep the browser's own new tab, window or download
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  // The theme editor tracks the page itself
+  if (window.Shopify?.designMode) return;
+
+  const link = event.target instanceof Element ? event.target.closest('a[data-spy-category-link]') : null;
+  const form = link?.closest('facets-form-component');
+  if (!(link instanceof HTMLAnchorElement) || !(form instanceof FacetsFormComponent)) return;
+
+  const url = categoryURL(link);
+  if (!url) return;
+  event.preventDefault();
+
+  const state = stateOf(url);
+  if (state === shownState) return;
+  history.pushState('', '', url);
+  shownState = state;
+  form.showCollection(url).catch(reloadUnlessReplaced);
+});
+
+// Back/Forward change the address but not the page, so draw it again
 window.addEventListener('popstate', () => {
-  const state = filterStateOf(window.location.href);
-  if (state === shownFilterState) return;
+  const state = stateOf(window.location.href);
+  if (state === shownState) return;
   // Rebuy draws its own search results and handles their history
   if (document.documentElement.dataset.searchEngine === 'rebuy') return;
 
   const form = document.querySelector('facets-form-component');
   if (!(form instanceof FacetsFormComponent)) return;
 
-  shownFilterState = state;
+  const sameCollection = state.split('?')[0] === shownState.split('?')[0];
+  shownState = state;
   const scrollTop = history.state?.scrollTop;
-  form.renderFromURL().then(
-    () => {
-      // The grid height changed after scroll-container put the old spot back
-      if (Number.isFinite(scrollTop)) scrollPageTo({ top: scrollTop, behavior: 'instant' });
-    },
-    // Like the source: load the page again when the redraw fails
-    () => window.location.reload()
-  );
+  const render = sameCollection ? form.renderFromURL() : form.showCollection(window.location.href);
+  render.then(() => {
+    // The page height changed after scroll-container put the old spot back
+    if (Number.isFinite(scrollTop)) scrollPageTo({ top: scrollTop, behavior: 'instant' });
+  }, reloadUnlessReplaced);
 });
 
 /**
