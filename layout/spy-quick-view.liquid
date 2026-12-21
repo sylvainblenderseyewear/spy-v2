@@ -1,0 +1,51 @@
+{%- comment -%}
+  Light frame for the quick-view product template. spy-quick-view.js fetches
+  /products/<handle>?view=quick-view and keeps only the section, so there is no
+  header, footer or menu here and the fetch stays small. In the theme editor the
+  page also loads the theme styles and scripts and shows a pop-up-sized box.
+{%- endcomment -%}
+<!doctype html>
+<html
+  {% if request.design_mode %}
+    class="shopify-design-mode"
+  {% endif %}
+  lang="{{ request.locale.iso_code }}"
+>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {%- comment -%} Only the pop-up reads this page; search engines keep the real product page {%- endcomment -%}
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="{{ shop.url }}{{ product.url }}">
+    <title>{{ page_title }}</title>
+
+    {%- if request.design_mode -%}
+      {%- render 'stylesheets' -%}
+      {%- render 'scripts' -%}
+      {%- render 'theme-styles-variables' -%}
+      {%- render 'color-palette' -%}
+      {%- render 'spy-fonts' -%}
+      {%- render 'theme-editor' -%}
+      <script src="{{ 'spy-slider.js' | asset_url }}" type="module"></script>
+    {%- endif -%}
+
+    {{ content_for_header }}
+  </head>
+
+  <body>
+    {%- if request.design_mode -%}
+      {%- comment -%} Same widths as the dialog in sections/spy-quick-view.liquid {%- endcomment -%}
+      <div class="min-h-screen bg-[color:var(--color-spy-border)] px-2 py-4 min-[544px]:py-7">
+        <p class="mx-auto mb-4 max-w-[1140px] text-[13px] leading-[1.4] text-[color:var(--color-spy-text)]">
+          Quick View pop-up preview: changes here show in the pop-up on every page. Never assign a product to this
+          template, or its page will show only this.
+        </p>
+        <div class="mx-auto bg-white p-4 min-[544px]:max-w-[500px] min-[992px]:max-w-[800px] min-[1200px]:max-w-[1140px]">
+          {{ content_for_layout }}
+        </div>
+      </div>
+    {%- else -%}
+      {{ content_for_layout }}
+    {%- endif -%}
+  </body>
+</html>
