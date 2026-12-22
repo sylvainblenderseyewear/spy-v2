@@ -4,6 +4,7 @@
 
   Like the source, it lists the level this page sits on: the top categories on a
   top page, the parent's children on a sub page. Pages not in the menu get the top list.
+  Menu labels ("#") are left out: they only open the header dropdown, so they lead nowhere here.
 
   @param {object} menu - The link list to read
   @param {string} label - Group heading
@@ -88,9 +89,17 @@
       endif
     endfor
   endif
+
+  # No group at all when only menu labels are left
+  assign linked_count = 0
+  for link in list_links
+    if link.url != '#' and link.url != blank
+      assign linked_count = linked_count | plus: 1
+    endif
+  endfor
 -%}
 
-{% if menu != blank and list_links.size > 0 and kept_titles != '~|~' %}
+{% if menu != blank and linked_count > 0 and kept_titles != '~|~' %}
   <details
     id="Facet-Details-{{ sectionId }}-spy-category-{{ suffix | default: 'panel' }}"
     class="facets__panel group mb-6"
@@ -115,6 +124,11 @@
     <ul class="m-0 list-none p-0">
       {% for link in list_links %}
         {% liquid
+          # A menu label ("#") has no page to open
+          if link.url == '#' or link.url == blank
+            continue
+          endif
+
           if hits != nil
             assign link_probe = '~|~' | append: link.title | append: '~|~'
             unless kept_titles contains link_probe
@@ -128,27 +142,20 @@
           endif
         %}
         <li class="m-0 p-0">
-          {% comment %} A "#" item is a label, as in the header menu: no dead link {% endcomment %}
-          {% if link.url == '#' or link.url == blank %}
-            <span class="block text-[16px] font-normal leading-[22.4px] text-spy-ink">
-              {{- link.title -}}
-            </span>
-          {% else %}
-            {% comment %} facets.js swaps in another collection like a filter: no reload {% endcomment %}
-            <a
-              data-spy-category-link
-              class="
-                block text-[16px] leading-[22.4px] text-spy-ink no-underline
-                {%- if is_current %} font-semibold{% else %} font-normal{% endif %}
-              "
-              href="{{ link.url }}"
-              {% if is_current %}
-                aria-current="page"
-              {% endif %}
-            >
-              {{- link.title -}}
-            </a>
-          {% endif %}
+          {% comment %} facets.js swaps in another collection like a filter: no reload {% endcomment %}
+          <a
+            data-spy-category-link
+            class="
+              block text-[16px] leading-[22.4px] text-spy-ink no-underline
+              {%- if is_current %} font-semibold{% else %} font-normal{% endif %}
+            "
+            href="{{ link.url }}"
+            {% if is_current %}
+              aria-current="page"
+            {% endif %}
+          >
+            {{- link.title -}}
+          </a>
         </li>
       {% endfor %}
     </ul>
