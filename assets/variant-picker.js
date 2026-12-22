@@ -10,6 +10,10 @@ import { ProductSelectEvent } from '@shopify/events';
  * @property {HTMLElement} [overflowList] - The overflow list element.
  */
 
+// SPY: the newest pick on the product page writes the address. Shared, as a page has one address.
+/** @type {object | undefined} */
+let addressWrite;
+
 /**
  * A custom element that manages a variant picker.
  *
@@ -109,8 +113,12 @@ export default class VariantPicker extends Component {
       url.pathname = newUrl;
     }
 
-    if (url.href !== window.location.href) {
+    // SPY: compare when writing, not at tap time. Fast taps (S, M, S) could skip the last
+    // write and leave M in the address while S was picked.
+    if (isOnProductPage) {
+      const write = (addressWrite = {});
       yieldToMainThread().then(() => {
+        if (write !== addressWrite || url.href === window.location.href) return;
         history.replaceState({}, '', url.toString());
       });
     }
