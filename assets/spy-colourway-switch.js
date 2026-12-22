@@ -81,6 +81,9 @@ const targetOf = (link) => {
   return url.pathname + url.search;
 };
 
+/** @param {string} target */
+const variantOf = (target) => new URL(target, window.location.href).searchParams.get('variant');
+
 // The PDP's own colour row (the quick view keeps its own)
 const rowLinks = () => /** @type {HTMLAnchorElement[]} */ ([...document.querySelectorAll(`main .spy-swatches ${LINK}`)]);
 
@@ -161,7 +164,7 @@ function syncRadios(id, html) {
 // while the new thumbnails mark the first one
 const GALLERY = 'main media-gallery slideshow-component';
 
-/** @typedef {HTMLElement & { refs?: { slides?: HTMLElement[], scroller?: HTMLElement }, current?: number, initialSlideIndex?: number, select?: Function }} PhotoSlideshow */
+/** @typedef {HTMLElement & { refs?: { slides?: HTMLElement[], scroller?: HTMLElement }, current?: number, initialSlideIndex?: number, select?: Function, updatedCallback?: () => void }} PhotoSlideshow */
 
 // How the photos stood before the swap
 function galleryBefore() {
@@ -172,6 +175,7 @@ function galleryBefore() {
     single: (slideshow?.refs?.slides?.length ?? 0) <= 1,
     // A far thumbnail jump parks the photo in a bare slide until it lands
     parked: !!slideshow?.querySelector('slideshow-slides > slideshow-slide:not([ref])'),
+    onScreen: !!slideshow?.hasAttribute('in-viewport'),
   };
 }
 
@@ -184,6 +188,11 @@ function resetGallery(before, sections) {
   const slideshow = /** @type {PhotoSlideshow | null} */ (document.querySelector(GALLERY));
   // A slideshow the morph built new starts on photo 1 by itself
   if (!slideshow || slideshow !== before.slideshow) return;
+
+  // The morph drops this mark, and the photos can't be swiped without it (slideshow.js)
+  if (before.onScreen) slideshow.setAttribute('in-viewport', '');
+  // This colour can have more or fewer photos than the last one
+  slideshow.updatedCallback?.();
 
   const start = slideshow.initialSlideIndex ?? 0;
   const count = slideshow.refs?.slides?.length ?? 0;
@@ -240,6 +249,13 @@ async function switchTo(link) {
 
   showPick(link);
 
+  // Add to cart waits for this colour, else it would add the old one (product-form.js).
+  // The pick has no variant when there is nothing to add
+  const pick = { variantId: variantOf(target) };
+  let land = () => {};
+  const landed = /** @type {Promise<void>} */ (new Promise((resolve) => (land = resolve)));
+  link.dispatchEvent(new CustomEvent('spy:product:switching', { bubbles: true, detail: { pick, landed } }));
+
   try {
     // Paint the new outline first. A prefetched answer would otherwise run the whole swap
     // inside the tap and hold the next frame (slow INP)
@@ -248,6 +264,7 @@ async function switchTo(link) {
     let sections = await load(target);
     if (ticket !== latest) return;
     if (isOffSale(sections)) {
+      pick.variantId = null;
       const now = rowLinks()[index];
       keepShown(now && new URL(now.href).pathname === url.pathname ? now : link);
       return;
@@ -263,6 +280,7 @@ async function switchTo(link) {
     const fresh = rowLinks()[index];
     if (fresh && new URL(fresh.href).pathname === url.pathname && targetOf(fresh) !== target) {
       target = targetOf(fresh);
+      pick.variantId = variantOf(target);
       showPick(fresh);
       sections = await load(target);
       if (ticket !== latest) return;
@@ -270,6 +288,10 @@ async function switchTo(link) {
     const ids = Object.keys(sections);
     // A sibling on another template has other section ids: load it the normal way
     if (!ids.length || ids.some((id) => !sections[id])) throw new Error('section missing');
+
+    // The held adds go out before the morph, as it can put a new cart form in the page
+    land();
+    await landed;
 
     const before = galleryBefore();
     for (const id of ids) {
@@ -295,6 +317,7 @@ async function switchTo(link) {
   } catch (error) {
     if (ticket === latest) window.location.assign(target + url.hash);
   } finally {
+    land();
     if (ticket === latest) document.querySelectorAll('main .spy-swatches[aria-busy]').forEach((el) => el.removeAttribute('aria-busy'));
   }
 }

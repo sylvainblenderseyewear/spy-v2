@@ -25,6 +25,7 @@
   @param {string} [attributes] - Additional attributes to add to the slideshow component
   @param {boolean} [header] - The title of the slideshow
   @param {string} [scroller_label] - when set, the scroller joins the tab order with this label so arrow keys can scroll it (WCAG 2.1.1)
+  @param {string} [after_slides] - SPY: extra markup over the photos, like the product page stickers
 
   @example
   {% render 'slideshow', slides: slides, slide_count: collection.products.size, ref: 'mobileSlideshow' %}
@@ -126,6 +127,7 @@
     >
       {{ slides }}
     </slideshow-slides>
+    {{ after_slides }}
   </slideshow-container>
   {{ controls }}
 </slideshow-component>

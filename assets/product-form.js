@@ -201,15 +201,31 @@ class ProductFormComponent extends Component {
   /** @type {number} */
   #variantChangeGeneration = 0;
 
-  /** @type {Array<{variantId: string, quantity: number}>} */
+  /**
+   * SPY: a pick that is still loading. Its variant can change until it lands, so a held
+   * add keeps the pick and reads the id when it goes out.
+   * @typedef {{ variantId?: string | number | null }} LoadingPick
+   */
+
+  /** @type {Array<{pick: LoadingPick, quantity: number}>} */
   #addToCartQueue = [];
+
+  /** @type {LoadingPick | undefined} - SPY: the last size or lens tapped */
+  #optionPick;
+
+  /** @type {LoadingPick | undefined} - SPY: the colour on its way (spy-colourway-switch.js) */
+  #colourPick;
 
   connectedCallback() {
     super.connectedCallback();
 
+    // SPY: a colour switch can move the form in the page. The old controller is spent then,
+    // and the form would miss every size picked after it.
+    this.#abortController = new AbortController();
     const { signal } = this.#abortController;
     const target = this.closest('.shopify-section, dialog, product-card');
     target?.addEventListener(StandardEvents.productSelect, this.#onProductSelect, { signal });
+    target?.addEventListener('spy:product:switching', this.#onColourSwitch, { signal });
 
     // Listen for cart updates to sync data-cart-quantity
     document.addEventListener(StandardEvents.cartLinesUpdate, this.#onCartUpdate, { signal });
@@ -302,19 +318,31 @@ class ProductFormComponent extends Component {
   handleSubmit(event) {
     event.preventDefault();
 
-    if (this.#variantChangeInProgress) {
-      const intendedVariantId = this.#getIntendedVariantId();
-      const quantity = this.#getQuantity();
-
-      if (intendedVariantId) {
-        this.#addToCartQueue.push({ variantId: intendedVariantId, quantity });
-      }
+    // SPY: a colour on its way holds the add too, or the old colour would go in the cart
+    if (this.#variantChangeInProgress || this.#colourPick) {
+      const pick = this.#colourPick ?? this.#optionPick ?? { variantId: this.#getIntendedVariantId() };
+      this.#addToCartQueue.push({ pick, quantity: this.#getQuantity() });
 
       this.refs.addToCartButtonContainer?.animateAddToCart?.();
       return;
     }
 
     this.#processAddToCart(undefined, undefined, event);
+  }
+
+  /**
+   * SPY: the variant of the option that was just tapped, as the address and the form follow
+   * a moment later. Undefined when the picked size doesn't come in the picked lens.
+   * @param {ProductSelectEvent} event
+   * @returns {string | undefined}
+   */
+  #getTappedVariantId(event) {
+    const picker = /** @type {HTMLElement} */ (event.target);
+    const isOurs = picker.dataset.productId === this.dataset.productId;
+    const option = /** @type {HTMLElement | null} */ (
+      isOurs ? picker.querySelector(`[data-option-value-id="${event.detail?.optionValueId}"]`) : null
+    );
+    return option ? option.dataset.variantId : this.#getIntendedVariantId();
   }
 
   /** @returns {string | undefined} */
@@ -562,8 +590,6 @@ class ProductFormComponent extends Component {
   #processBatchAddToCart(items) {
     if (items.length === 0) return;
 
-    const { addToCartTextError } = this.refs;
-
     if (this.#timeout) clearTimeout(this.#timeout);
 
     const cartItemsComponents = document.querySelectorAll('cart-items-component');
@@ -607,6 +633,9 @@ class ProductFormComponent extends Component {
     })
       .then((response) => response.json())
       .then(async (response) => {
+        // SPY: read it now, as a colour switch puts a new form in while the cart answers
+        const { addToCartTextError } = this.refs;
+
         if (response.status) {
           this.dispatchEvent(
             new CartErrorEvent({
@@ -697,6 +726,32 @@ class ProductFormComponent extends Component {
       });
   }
 
+  /** SPY: sends the adds held during a pick. A pick without a variant can't be bought. */
+  #addQueued() {
+    const items = [];
+    for (const { pick, quantity } of this.#addToCartQueue) {
+      if (pick.variantId) items.push({ variantId: String(pick.variantId), quantity });
+    }
+    this.#addToCartQueue = [];
+    this.#processBatchAddToCart(items);
+  }
+
+  /**
+   * SPY: a swatch was tapped and its colour is loading (spy-colourway-switch.js)
+   * @param {CustomEvent<{ pick: LoadingPick, landed: Promise<void> }>} event
+   */
+  #onColourSwitch = async ({ detail: { pick, landed } }) => {
+    this.#colourPick = pick;
+    await landed;
+    // A newer colour is on its way and sends all the held adds
+    if (this.#colourPick !== pick) return;
+
+    this.#colourPick = undefined;
+    // The page moves to this colour, so a size still loading for the old one is out
+    if (pick.variantId) this.#optionPick = undefined;
+    this.#addQueued();
+  };
+
   /**
    * Updates the quantity label with the current cart quantity
    * @param {number} cartQty - The quantity in cart
@@ -755,6 +810,9 @@ class ProductFormComponent extends Component {
     // while a newer variant selection is still pending.
     const generation = ++this.#variantChangeGeneration;
     this.#variantChangeInProgress = true;
+    /** @type {LoadingPick} */
+    const pick = { variantId: this.#getTappedVariantId(event) };
+    this.#optionPick = pick;
 
     try {
       // SPY: the picker already logs a failed or aborted fetch. Throwing it again here
@@ -773,6 +831,8 @@ class ProductFormComponent extends Component {
 
       const { variantId } = this.refs;
       variantId.value = resource?.id ?? '';
+      // SPY: the server knows best, like after two quick taps in two rows
+      pick.variantId = resource?.id;
 
       const { addToCartButtonContainer: currentAddToCartButtonContainer, acceleratedCheckoutButtonContainer } =
         this.refs;
@@ -905,11 +965,8 @@ class ProductFormComponent extends Component {
         this.#variantChangeInProgress = false;
 
         // Drain any queued add-to-cart requests that accumulated during the variant change
-        if (this.#addToCartQueue.length > 0) {
-          const queuedItems = [...this.#addToCartQueue];
-          this.#addToCartQueue = [];
-          this.#processBatchAddToCart(queuedItems);
-        }
+        // SPY: a colour that is still loading sends them itself when it lands
+        if (!this.#colourPick) this.#addQueued();
       }
     }
   };

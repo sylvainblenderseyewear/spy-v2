@@ -13,7 +13,8 @@ import { Scroller, scrollIntoView } from '@theme/scrolling';
 import { SlideshowSelectEvent } from '@theme/events';
 
 // The threshold for determining visibility of slides.
-const SLIDE_VISIBLITY_THRESHOLD = 0.7;
+// SPY: fround, because browsers report an exact 70% as 0.69999999 and the dots got stuck
+const SLIDE_VISIBLITY_THRESHOLD = Math.fround(0.7);
 
 const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
 
@@ -165,6 +166,17 @@ export class Slideshow extends Component {
 
     const slideCount = this.slides?.length || 0;
     slideCount <= 1 ? this.#setupSlideshowWithoutControls() : this.#setupSlideshow();
+  }
+
+  /**
+   * SPY: a colour switch keeps this slideshow but can bring more or fewer photos
+   * (spy-colourway-switch.js). Read them again and watch the new ones too.
+   */
+  updatedCallback() {
+    super.updatedCallback();
+    if (!this.#intersectionObserver) return;
+    this.#visibleSlides = [];
+    this.#setupIntersectionObserver();
   }
 
   disconnectedCallback() {
