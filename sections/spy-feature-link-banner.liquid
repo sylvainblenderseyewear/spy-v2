@@ -374,9 +374,16 @@
                 this.toggle = this.closest('.spy-feature-link-banner')?.querySelector('[data-spy-video-toggle]');
                 this.toggle?.addEventListener('click', () => this.setPaused(!this.paused));
                 window.addEventListener('message', (e) => this.onPlayerMessage(e));
+                this.mq.addEventListener('change', () => this.render());
+                // The thumbnail covers the box, so the player can wait until the page has loaded.
+                // Data saver: no player at all until the viewer presses play.
+                if (this.hasAttribute('data-poster')) {
+                  this.held = true;
+                  if (navigator.connection?.saveData) this.paused = true;
+                  else this.afterLoad(() => this.release());
+                }
                 this.render();
                 this.syncToggle();
-                this.mq.addEventListener('change', () => this.render());
               };
               // A second player upgrades before its children are parsed
               if (this.firstElementChild) start();
@@ -385,7 +392,21 @@
               else requestAnimationFrame(start);
             }
 
+            afterLoad(cb) {
+              const idle = () =>
+                'requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 2000 }) : setTimeout(cb, 200);
+              if (document.readyState === 'complete') idle();
+              else window.addEventListener('load', idle, { once: true });
+            }
+
+            release() {
+              if (!this.held) return;
+              this.held = false;
+              this.render();
+            }
+
             render() {
+              if (this.held) return;
               const src = this.mq.matches ? this.dataset.srcDesktop : this.dataset.srcMobile;
               if (!src || src === this._src) return;
               this._src = src;
@@ -461,6 +482,12 @@
 
             setPaused(paused) {
               this.paused = paused;
+              // Play pressed before the player exists: load it now, it starts on its own
+              if (!paused && this.held) {
+                this.release();
+                this.syncToggle();
+                return;
+              }
               const f = this.box?.querySelector('iframe');
               if (f?.contentWindow) {
                 // Vimeo and YouTube each take their own postMessage command
