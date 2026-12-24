@@ -88,6 +88,7 @@
   mobile and the ul's `margin: auto` could no longer centre the cards, leaving them flush
   right with all the slack on the left. Restore the flex column below 750px and pad it with
   the same inline padding the filter bar uses, so the cards line up underneath it.
+  Keep it at 750, not 749: max-[750px] already means "below 750".
 {% endcomment %}
 <div
   id="ResultsList"
@@ -96,7 +97,7 @@
     {%- if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}
     {%- if section.settings.product_grid_width == 'full-width' %} collection-wrapper--full-width{% endif %}
     {%- if section.settings.full_width_on_mobile == true %} collection-wrapper--full-width-on-mobile{% endif %}
-    spacing-style max-[749px]:flex max-[749px]:flex-col max-[749px]:px-[var(--padding-lg)]
+    spacing-style max-[750px]:flex max-[750px]:flex-col max-[750px]:px-[var(--padding-lg)]
   "
 
   style="
@@ -150,7 +151,7 @@
       %}
       <ul
         {% if trim_partial_row %}data-trim-partial-row{% endif %}
-        class="product-grid product-grid--{{ section.id }} product-grid--{{ section.settings.layout_type }} {% if section.settings.mobile_product_card_size == 'large' %} product-grid-mobile--large{% endif %} max-[749px]:mx-0 max-[749px]:w-full{% if grid_class != blank %} {{ grid_class }}{% endif %}"
+        class="product-grid product-grid--{{ section.id }} product-grid--{{ section.settings.layout_type }} {% if section.settings.mobile_product_card_size == 'large' %} product-grid-mobile--large{% endif %} max-[750px]:mx-0 max-[750px]:w-full{% if grid_class != blank %} {{ grid_class }}{% endif %}"
         data-testid="product-grid"
         product-grid-view="default"
         ref="grid"
