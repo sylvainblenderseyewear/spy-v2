@@ -33,9 +33,9 @@ function smartCartReady() {
 }
 
 /**
- * Our Rebuy cart styles (assets/spy-rebuy.css) load after first paint. Rebuy
- * boots after them anyway, but never hand over before they are on, so the
- * cart can't open unstyled. No tag on the page = nothing to wait for.
+ * Our Rebuy cart styles (assets/spy-rebuy.css) load after first paint, and
+ * Rebuy's app embed can boot before them. Never hand over before they are on,
+ * so the cart can't open unstyled. No tag on the page = nothing to wait for.
  */
 function rebuyStylesReady() {
   const link = document.querySelector('link[data-spy-rebuy-css]');

@@ -3,8 +3,8 @@
 {{ 'tailwind.css' | asset_url | stylesheet_tag }}
 {%- comment -%}
   Rebuy cart + search rules (src/rebuy.css). media="print" keeps them off the first
-  paint, then onload turns them on. The window load event waits for this file, and
-  Rebuy only starts after that event, so its cart and search are always styled.
+  paint, then onload turns them on. Rebuy's app embed can start before that, so
+  tailwind.css hides the closed cart until a shopper opens it.
   Keep it right after tailwind.css: the cascade order follows the tag order.
 {%- endcomment -%}
 <link

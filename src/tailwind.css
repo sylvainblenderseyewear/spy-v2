@@ -224,6 +224,13 @@ input[type='search']::-webkit-search-cancel-button {
   appearance: none;
 }
 
+/* Rebuy can draw its closed cart before spy-rebuy.css is on. Keep it hidden until
+   a shopper opens it, or our late rules flash an empty cart over the page. */
+#rebuy-cart:not(.is-visible) .rebuy-cart__flyout,
+#rebuy-cart:not(.is-visible) .rebuy-cart__flyout .splide {
+  visibility: hidden !important;
+}
+
 /* ── Responsive overrides ── */
 @media screen and (max-width: 749px) {
   .section--trust_values .section__inner,

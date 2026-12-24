@@ -1,7 +1,7 @@
 /* Rebuy Smart Cart + Smart Search rules, moved out of src/tailwind.css (PERF-04).
    `npm run build:css` builds it to assets/spy-rebuy.css. It loads after first paint
-   (snippets/stylesheets.liquid). Rebuy only starts on window load, and the load
-   event waits for this file, so its cart and search never show without it.
+   (snippets/stylesheets.liquid). Rebuy's app embed can draw its closed cart before
+   that, so src/tailwind.css hides the cart until a shopper opens it.
    Same layer order as tailwind.css, so the `@layer components` fixes below
    still beat the !important utilities. */
 @layer theme, base, components, utilities;
