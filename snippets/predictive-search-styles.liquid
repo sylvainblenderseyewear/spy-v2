@@ -105,17 +105,8 @@
     }
   }
 
-  .predictive-search:has(.predictive-search-dropdown[aria-expanded='true'])
-    .predictive-search-form__header-inner:focus-within {
-    border-top-color: transparent;
-    border-right-color: transparent;
-    border-left-color: transparent;
-    border-radius: var(--search-border-radius);
-
-    @media screen and (max-width: 749px) {
-      border-radius: var(--style-border-radius-inputs);
-    }
-  }
+  /* SPY: Horizon's [aria-expanded='true'] :has() rule is removed. No SPY page has this dropdown,
+     and an attribute inside :has() makes every aria-expanded change re-style the whole page (T16). */
 
   .dialog-modal .predictive-search-form__header {
     border: 0;

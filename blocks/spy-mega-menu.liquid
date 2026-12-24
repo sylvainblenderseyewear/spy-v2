@@ -304,9 +304,12 @@
       const focusFirst = (el) => focusables(el)[0]?.focus({ preventScroll: true });
 
 
-        const setNavTop = () => {
+      const overlay = nav.querySelector('.spy-nav__overlay');
+      const setNavTop = () => {
         const header = document.querySelector('.spy-header-section');
         const h = header ? Math.round(header.getBoundingClientRect().height) : 50;
+        // Write only a change: a new value on <html> re-styles the whole page (T16)
+        if (overlay && Math.round(overlay.getBoundingClientRect().top) === h) return;
         root.style.setProperty('--spy-nav-top', h + 'px');
       };
 
