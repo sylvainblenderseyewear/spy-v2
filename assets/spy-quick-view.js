@@ -18,8 +18,8 @@
   if (root.parentElement !== document.body) {
     // Mark the section it leaves, so the PDP colour switch doesn't re-render an empty shell
     root.closest('.shopify-section')?.setAttribute('data-spy-qv-shell', '');
+    // No forced layout here: the dialog stays closed, so no transition needs a start frame (T15)
     document.body.appendChild(root);
-    void root.offsetWidth;
   }
 
   let lastTrigger = null;

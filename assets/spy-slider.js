@@ -65,6 +65,35 @@ export const isGliding = (scroller) => glides.has(scroller);
 /** @param {HTMLElement} scroller */
 export const finishGlide = (scroller) => glides.get(scroller)?.finish();
 
+// Rails that start in the same task set up together: first every rail's DOM changes,
+// then all the reads, then the writes. The page is laid out once, not once per rail (T15).
+/** @type {Set<SpySlider>} */
+const starting = new Set();
+
+function startAll() {
+  // One that left the page waits; it starts when it comes back
+  const list = [...starting].filter((s) => s.isConnected);
+  starting.clear();
+  // Each step for every rail; an error in one rail must not stop the others
+  const run = (fn) =>
+    list.map((s, i) => {
+      try {
+        return fn(s, i);
+      } catch (e) {
+        reportError(e);
+        return null;
+      }
+    });
+  // Settings first: they read window.innerWidth, which lays the page out if it changed
+  const cfgs = run((s) => s.cfg);
+  const jumps = run((s, i) => s.prepare(cfgs[i]));
+  const xs = run((s, i) => (jumps[i] ? s.snapOf(jumps[i]) : null));
+  run((s, i) => xs[i] !== null && s.track.scrollTo({ left: xs[i], behavior: 'instant' }));
+  const states = run((s) => s.measure());
+  run((s, i) => states[i] && s.apply(states[i]));
+  run((s) => s.started());
+}
+
 /**
  * <spy-slider data-opts='{...}'> with a [data-track] scroll row, optional
  * [data-prev] / [data-next] buttons and a [data-dots] holder.
@@ -81,7 +110,10 @@ class SpySlider extends HTMLElement {
   paused = true;
 
   connectedCallback() {
-    if (this._ready) return;
+    if (this._ready) {
+      if (this._waiting) this.queueStart();
+      return;
+    }
     this.track = this.querySelector('[data-track]');
     if (!this.track) return;
     this._ready = true;
@@ -112,7 +144,33 @@ class SpySlider extends HTMLElement {
     };
     window.addEventListener('resize', this._onResize);
 
-    this.layout(true);
+    this.queueStart();
+  }
+
+  // The first layout runs in startAll, with the other rails starting in this task
+  queueStart() {
+    this._waiting = true;
+    starting.add(this);
+    if (starting.size === 1) queueMicrotask(startAll);
+  }
+
+  // layout(true)'s DOM changes: loop copies and dots. Returns the card to jump to, if any.
+  // No layout reads in here, so the rails after this one don't lay the page out again.
+  prepare(cfg) {
+    this._waiting = false;
+    // The cards may have changed since connectedCallback
+    this.reals = this.items().filter((el) => !el.hasAttribute('data-clone'));
+    let jump = null;
+    const want = cfg.loop && this.reals.length > 1;
+    if (want !== Boolean(this.looping)) {
+      this.setLoop(want);
+      jump = this.reals[0];
+    }
+    this.buildDots();
+    return jump;
+  }
+
+  started() {
     // A colour switch morphs the section: new cards come in and the loop copies go.
     // Rebuild then, or the loop hop reads cards that are gone (Noibu, Nov 2026).
     new MutationObserver(() => this.sync()).observe(this.track, { childList: true });
@@ -283,16 +341,29 @@ class SpySlider extends HTMLElement {
 
   // Arrows: hidden when there is nothing to scroll, dimmed at the ends of a row that doesn't loop
   update() {
-    const c = this.cfg;
+    this.apply(this.measure());
+  }
+
+  // update()'s reads, kept apart so rails starting together don't force a layout each
+  measure() {
     const t = this.track;
-    const max = t.scrollWidth - t.clientWidth;
+    return {
+      c: this.cfg,
+      max: t.scrollWidth - t.clientWidth,
+      left: t.scrollLeft,
+      cur: this.dotsEl ? this.realIndex() : 0,
+    };
+  }
+
+  // update()'s writes
+  apply({ c, max, left, cur }) {
     const scrollable = this.looping || max > 1;
     const show = c.arrows && scrollable && this.reals.length > 1;
     // Card rails keep 50px margins for the arrows only while the arrows show
     this.toggleAttribute('data-arrows', show);
     const ends = [
-      [this.prevBtn, t.scrollLeft <= 1],
-      [this.nextBtn, t.scrollLeft >= max - 1],
+      [this.prevBtn, left <= 1],
+      [this.nextBtn, left >= max - 1],
     ];
     for (const [btn, atEnd] of ends) {
       if (!btn) continue;
@@ -301,7 +372,6 @@ class SpySlider extends HTMLElement {
     }
     if (this.dotsEl) {
       this.dotsEl.toggleAttribute('data-off', !(c.dots && scrollable));
-      const cur = this.realIndex();
       [...this.dotsEl.children].forEach((d, i) => d.setAttribute('aria-current', String(i === cur)));
     }
   }
