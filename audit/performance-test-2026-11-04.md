@@ -170,6 +170,57 @@ Checked by splicing into live home:
 
 **T8 not done:** without the hero posters (A3, a Files upload), loading Vimeo after `load` would leave the hero box empty for longer. Do it right after the posters exist.
 
+### Theme fix 2, retry (21 Dec)
+
+**T7 done (pushed to `main` 24 Dec).** The 13 unused Horizon header files are deleted. The few rules SPY still needed now live here:
+
+| Old rule (file) | Now |
+|---|---|
+| `body { --header-height: 60px; --header-group-height; --transparent-header-offset-boolean: 0 }` (`sections/header.liquid`) | Plain rule in `src/tailwind.css`. Not a utility: `utilities.js` sets these vars inline on `<body>`, and an `!important` utility would beat it |
+| `.account-button { background: transparent }` (`header-actions`) | `bg-transparent` on the account box |
+| `shopify-account { --shopify-account-* }` (`header-actions`) | Arbitrary-property utilities on `<shopify-account>`, e.g. `[--shopify-account-color-accent:var(--color-primary-button-background)]` |
+| `shopify-account:not(:defined)`, `.account-button__fallback` (`header-actions`) | `[&:not(:defined)]:leading-[normal]`; `size-[28px] rounded-full bg-[var(--shopify-account-color-accent)]` |
+| `header-actions { display: flex }` | Already covered by Tailwind's `flex` |
+| `input[type='search']::-webkit-search-cancel-button { appearance: none }` (`localization-form`) | Plain rule in `src/tailwind.css`, so it also reaches Rebuy's search box |
+
+**Saving:** the render-blocking `compiled_assets/styles.css` on every page goes from 380.8 to 313.5 KB raw (gzip 45.9 → 37.6 KB, brotli 37.4 → 31.1 KB). Shopify minifies this file again on its CDN, so the served bytes never match git. Compare with the `.map` file instead.
+
+**T4 follow-up:** the inline script now takes `<shopify-account>` out below **1200px**, not 992px. The icon only shows from 1200px (`min-[1200px]:flex`), so between 992 and 1199px a hidden element still pulled Shopify's whole sign-in stack. Checked at 1024 on the main preview: the element is taken out, the sign-in chain drops from 45 to 4 requests, and the header screenshot is identical.
+
+**How it was checked.** Nothing was pushed and no preview theme was made. On the existing main preview, the served CSS was swapped in place for the new build. Every element's computed style was compared (including `::before`/`::after` and custom properties), in the order today → new → today. Pages: home, collection, PDP, cart, 404 and search at 1440; home at 1024 and 768; home, collection and PDP at 390.
+- **What the live check added to the 4 Nov list (all fixed):**
+  1. Shopify's account sheet has its own default of 20px from the top. Horizon's old rule hid that default, so without a fix the sheet would open 20px lower. Fix: `[--shopify-account-dialog-position-top:0px]`.
+  2. The account icon box would turn white. The popover colour-scheme class (`.color-custom-popover`) paints a background, and only Horizon's header CSS undid it. Fix: `bg-transparent`.
+  3. Two states the 4 Nov selector check never saw: the account element before its script loads (needs `line-height: normal`) and the signed-in fallback avatar (a 28px circle). Both are now utilities.
+- **Final run** (the new state read twice per page): only intended differences are left.
+  - `--shopify-account-dialog-position-top` is now an explicit `0px`. The sheet stays in the same place.
+  - `justify-self` on `header-actions` at 390 changes, which does nothing in a flex row.
+  - With the `body` rule also taken out, every element loses the header vars. So that rule is still needed.
+  - Probe trap: the first runs switched the served CSS off with `link.disabled`. Chrome then loaded the file again, and some passes saw today's CSS (false "no difference"). The final run switches with `media="not all"`.
+- **Account sheet opened at 1440:** same place (top 0) and same look. The pixel difference is at noise level.
+- **Theme Check:** 1,610 → 1,606 offenses, no new errors. The 5 new warnings are leftovers: 2 snippets nothing renders any more (`image.liquid`, `util-mega-menu-img-sizes-attr.liquid`) and 3 unused doc params.
+
+**T8 done (pushed to `main` 24 Dec), `sections/spy-feature-link-banner.liquid`.** The thumbnails are still not set, so the delay only switches on where a thumbnail exists:
+- **Thumbnail set:** the Vimeo player is created after the page `load` event plus an idle moment (at most 2 s), not while the page is still being read. The thumbnail shows until then.
+- **Thumbnail + data saver** (`navigator.connection.saveData`): no player at all. The play button loads it.
+- **No thumbnail** (the live Crosspoint hero today): no change, because a later start would only show a black box for longer.
+- Pause pressed before the player exists is kept (the player then loads paused). Reduced motion and the 992px desktop/phone video swap work as before.
+- **Trade-off:** on a slow page the thumbnail stays on screen a little longer before the video starts.
+
+Checks:
+- **Offline:** a fake page with a stub Vimeo player and a load held back by 1.5 s. 11/11 pass: old code vs new code without a thumbnail (same), with a thumbnail, data saver, reduced motion, pause while waiting, and the breakpoint swap before and after load.
+- **Live, on the main preview:** main's home hero is an image (only live has the Crosspoint video), so the check used the Vimeo hero of `templates/page.homepage-2025.json` via `/pages/about-us?view=homepage-2025`.
+  - Today's code and the new code without a thumbnail both create the same player before `load`.
+  - With a thumbnail flag, the player comes right after `load`, at 1440 and at 390.
+  - No page errors.
+- **Next:** set the Crosspoint hero's Desktop/Mobile thumbnails (first-frame stills) in the theme editor. T8 then works on its own.
+
+**T14 and T15 from the December report were done the same day** (hero preload under the viewport meta; no forced layouts in the Quick View and slider start-up). Details and checks: `audit/performance-test-2026-12-04.md`, "21 Dec".
+
+**T16 and B1 followed on 22 Dec** (burger tap; then this report's B1). B1's cause was 7 dead Horizon header rules (`body:has(…#header-component…)`) that made Chrome re-style the whole page on each small DOM change. Removing them cut style recalc during load by about 60 % on the phone collection page and 70 % on the desktop PDP, with no visual change. Details: `audit/performance-test-2026-12-04.md`, "22 Dec".
+
+**Live:** the live theme is the 18 Nov copy, and its copies of these files differ from main. T7, T8, T14, T15, T16 and B1 go live with the next main → live copy, on Goran's go.
+
 ### B. Bigger items
 
 | # | Finding | Fix |

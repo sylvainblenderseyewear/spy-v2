@@ -33,7 +33,7 @@ Slowest taps are the same list: colour swatch (321 slow visits, processing 217 m
 
 Traps: the 4 Dec test PDP (`spy-discord-gloss-black-sunglasses`) is now a 404. Klaviyo's sign-up popup covers the page on a first visit and blocks taps (it also shows before any cookie choice). CSS injected at DOMContentLoaded causes its own shift; inject it before the first paint.
 
-## 7 Dec: T11–T13 made on `main` (not committed yet)
+## 7 Dec: T11–T13 made on `main` (pushed 11 Dec)
 
 Goran said "go" on 7 Dec. Changes in the working tree:
 
@@ -54,6 +54,97 @@ Check on the spy-v2/main preview (`?preview_theme_id=188282798387`, working-tree
 **Look change from T13:** the results box is now at least one screen tall. On a search with no or few results the footer starts just below the screen, with white space above it; before, it sat right under the short list. Blenders reserves no space here (`reference/blenderseyewear/sections/rebuy-search-results.liquid`), so there is no Blenders pattern to copy.
 
 Console on these pages: no errors from theme files. Only platform and app noise: Noibu (blocked by the test), the shop.app frame policy, Klaviyo's CORS errors and the Brand Agents socket.
+
+## 21 Dec: T14 and T15 made on `main` (pushed 24 Dec)
+
+Goran said "continue" after the T7/T8 retry (see `audit/performance-test-2026-11-04.md`). `layout/theme.liquid` was clean by then, so T14 was no longer blocked.
+
+- **T14** `layout/theme.liquid`: the hero preload (`spy-lcp-preload`) moved from the top of `<head>` to just after `meta-tags`, so it now comes after the viewport meta and still before the stylesheets.
+  - Check: the served main-preview homepage HTML was replayed offline, as served and with the preload moved. Every request was answered locally.
+  - Lighthouse's phone (412 px, 1.75×): the hero downloaded twice before (`width=1000` and `width=800`) and once after (`width=800`).
+  - iPhone (390 px, 3×) and desktop: one download before and after, so no change there.
+- **T15, Quick View** `assets/spy-quick-view.js`: no forced layout at load for the closed dialog (same as T5 in the drawer).
+  - Check: the new file served in place on a collection page at 1440. Quick View opens, loads the product, takes focus and closes with Escape. No page errors.
+- **T15, slider** `assets/spy-slider.js`: rails that start in the same task now set up together, a moment later (one microtask), in one layout pass. First every rail's settings are read, then every rail's DOM changes (loop copies, dots), then all the reads (snap points, arrow ends), then the writes.
+  - Before: each rail forced its own layout of the page the previous rail had just changed.
+  - Measured on the main-preview phone homepage, CPU 4× slower: the 3 rails took **759 ms in one block** at start-up (131, 231, 397 ms).
+  - `update()` is the same logic, split into `measure()` and `apply()`. The cards are read again when the set-up runs, so a rail whose cards change before then still starts right. As before, an error in one rail can't stop the others: each step is guarded per rail.
+  - Trap found on the way: the settings read `window.innerWidth`, and in Chrome that read lays the page out too. A first version read it between the rails' DOM changes, so it still laid the page out once per rail (one live run was even slower). The settings are now read for all rails first.
+  - Nothing else moves a rail right after inserting it (checked the callers: Quick View, colour switch, `scrolling.js`), so starting a microtask later changes nothing for them.
+  - Offline (fake page, HEAD file vs new file at 1440 and 390): identical states for loop, no-loop, dots and per-breakpoint loop rails. Also identical: a rail added later with an extra card, and next/next/previous/dot clicks. A rail taken out and put back before set-up still sets up.
+  - Benchmark: the main-preview phone homepage HTML with its real CSS, apps and other scripts off, CPU 4×, 8 runs each. The slider file was held back until the page was laid out, so Chrome's own counters show only the start-up. Start-up **453 → 130 ms** (median), page layouts **9–10 → 3**, style work 454 → 172 ms. Same rail state in every run.
+  - Live, on the main preview with the new file served in place (phone homepage, CPU 4×, 2 runs each). Start-up plus the layout it leaves behind: **824 / 626 ms → 179 / 129 ms**. Rail state is identical (loop copies, scroll position, arrows, dots).
+  - Also identical with the final file: desktop home rails and arrow clicks at 1440, the product page's late "Others also like" rail at 412, and the Quick View photo slider (8 photos with loop copies, starts on the first, Next moves on). No page errors.
+
+## 22 Dec: T16 made on `main` (pushed 24 Dec)
+
+Goran said "continue" again. T16 (slow burger-menu tap, ~175 ms of our own processing for real shoppers) needed a trace first, so it was traced, then fixed.
+
+**Cause: every open re-styled the whole page.**
+- A Chrome trace of one open (offline copy of the phone home, CPU 4×) showed one forced style recalc over **1,047 of 1,597 elements**. On the live main preview it was **2,001 of ~2,930**. Layout was only 1–5 ms.
+- Why: Chrome's `:has()` invalidation. `<body>` is a `:has()` anchor (Horizon rules such as `body:has(.header[transparent]) …` in `base.css` and other Horizon CSS). When an attribute that appears inside *any* `:has()` argument changes, Chrome re-checks every `:has()` anchor above the element with one combined rule list. That list ends in "any element" parts (`… > :first-child`, `… > *`), so the whole body is re-styled.
+- The open handler sets `aria-expanded` on the burger, and `[aria-expanded]` sat inside Horizon `:has()` rules. T7 deletes most of them (the old header files). One dead rule was left: `.predictive-search:has(.predictive-search-dropdown[aria-expanded='true'])` in `snippets/predictive-search-styles.liquid`. No SPY page has that dropdown, but the rule alone is enough.
+- The first open paid a second whole-page re-style: it wrote `--spy-nav-top` on `<html>`, and every element inherits it. The value (50 px) is the same as the CSS fallback at every burger width (checked 360–1180 px).
+- Not the cause: the page slide and the scroll lock (layout 1–5 ms), and `inert` (not inside any `:has()`). Moving the focus to a later frame would only move the cost, as the 4 Dec report said.
+
+**Fix (2 small edits, no visual change):**
+- `snippets/predictive-search-styles.liquid`: the dead `[aria-expanded]` `:has()` rule is removed, with a short comment why.
+- `blocks/spy-mega-menu.liquid` `setNavTop()`: writes `--spy-nav-top` only when the header height differs from where the overlay already sits.
+- **Needs T7:** without T7's deletions, Horizon's header rules still put `aria-expanded` inside `:has()`. Commit T7 first.
+
+**Checks.**
+- Offline (phone home, real CSS with T7, apps off, CPU 4×, median of 6 loads): first open INP **176 → 72 ms** (own processing 120 → 36 ms), later opens **120 → 64 ms**. With only the rule cut, the first open stayed at 176 ms because of the `<html>` variable, so both edits are needed.
+- Live, main preview, phone 4× CPU, swaps done in the browser (T7 CSS, the rule cut, the new menu script from the repo file):
+
+| | Today | T7 only | T7 + T16 |
+|---|---|---|---|
+| Home, first open: own processing / INP | 175 / 280 ms | 159–173 / 264–288 ms | **54–97 / 176–184 ms** |
+| Home, later open | 110 / 144 ms | 166–220 / 200–288 ms | **39–116 / 104–176 ms** |
+| Collection, first / later open (INP) | — | 360 / 192 ms | **120 / 80 ms** |
+| Elements re-styled per open | 2,001 | 2,001 | **387–439** (the menu itself) |
+
+- The rest of each INP is input delay from apps (30–80 ms) and the paint.
+- Same behaviour in every run: opens, `aria-expanded` true/false, focus on the first link, Escape closes and focus goes back to the burger, overlay at 50 px. The open menu panel is pixel-identical on the collection page. On home the only differences are app widgets drawn over the menu (Brand Agents' "Shop Best Sellers" button, the rewards bar), which differ between two runs of the same code too.
+
+**Found on the way (fixed in B1 below):** `style` also sits inside a `:has()` argument: the phone padding rule for `p:has(span[style*=Courier])` in `blocks/page-content.liquid` (privacy policy, Word's second-level "o" bullets). Because of it, **any inline `style` write inside body re-styles the whole page**, on every page: slider glides, the menu accordions, app widgets. In the T16 trace, writing the variable on the menu instead of `<html>` brought the whole-page re-style straight back.
+
+## 22 Dec: B1 made on `main` (pushed 24 Dec)
+
+After T16, the last open theme item was B1 ("style & layout is the largest main-thread cost; trace before any CSS work"). The T16 trace had shown how a whole-page re-style happens, so B1 followed it to the root.
+
+**Cause: 7 dead Horizon rules make `<body>` a `:has()` anchor for the whole page.**
+- The rules are all for Horizon's own header: `body:has(.header[transparent]) …` (3 in `base.css`), `body:has(header-component[transparent]) …` (`base.css`), and `body:has(#header-group … #header-component…) …` in the `{% stylesheet %}` of `sections/hero.liquid`, `snippets/section.liquid` and `snippets/product-information-content.liquid`. SPY has no such header: 0 matching elements on every page checked.
+- A rule that never matches still costs. Chrome marks `<body>` as a `:has()` anchor. When any attribute named inside any `:has()` argument changes anywhere on the page (`hidden`, `aria-hidden`, `aria-selected`, `open`, `data-spy-sticky`, the variant picker's `data-current-checked` …, and on phones `style`, through the Courier rule), Chrome re-styles the whole page. That is ~1,050 elements on the phone home, 45–150 ms each time at 4× CPU.
+- Apps, sliders, Shopify's account script and Pandectes change such attributes all the time. This is the 4 Nov B1 finding: "64 recalcs during load, most re-checking the whole page".
+- From 990 px the same happens through `html:has(.page-wrapper) body`, Horizon's rule for the desktop scroll container. It is not dead, so it is rewritten instead.
+- The Horizon header files that T7 deletes have no `body:has()` rules, so **B1 does not need T7**.
+
+**Fix (5 files, no visual change):**
+- `assets/base.css`: the 4 dead rules are removed. `html:has(.page-wrapper) body` becomes `html body:has(> .page-wrapper)`: same elements (`.page-wrapper` is a child of `<body>` in `layout/theme.liquid`) and same specificity.
+- `sections/hero.liquid`, `snippets/section.liquid`, `snippets/product-information-content.liquid`: one dead rule each, removed.
+- `blocks/page-content.liquid`: the privacy policy's Courier padding rule is removed. It was written on 21 Aug for a Word paste; today's copy has no inline styles at all (0 `style=`, 0 Courier spans), so it matched nothing. A new Word paste with those "o" bullets would need a class instead of `:has()`.
+- `assets/tailwind.css` rebuilt: exactly 1 rule fewer. `base.css`: 4 rules fewer, 1 selector changed.
+
+**Checks.**
+- Offline (real home HTML and CSS, apps off), computed style of every element: **0 differences on all 1,429 elements** at 390, 989, 990 and 1440, run twice, the same as the noise check of the old CSS against itself.
+- Offline, one attribute change on a deep element: phone **64–146 ms → 1.4–1.6 ms**, desktop **53–61 ms → 2.0–2.4 ms** (CPU 4×).
+- Live, main preview with all apps, CSS swapped in the browser, CPU 4× from the start, measured up to 10 s after load:
+
+| | T7 + T16 | + B1 |
+|---|---|---|
+| Collection, phone (5 loads each): style recalc time | 8.6–9.7 s (median 9.0) | **3.5–3.7 s (median 3.5)** |
+| Collection, phone: Total Blocking Time | 9.2–10.7 s (median 9.5) | **4.6–6.2 s (median 5.2)** |
+| Collection, phone: all main-thread tasks | median 24.8 s | median 19.5 s |
+| Collection, phone, traced: whole-page re-styles | 71 (8.4 s) | 19 (2.2 s) |
+| PDP desktop (Cyrus, 1 load each): style recalc / TBT | 10.9 s / 10.1 s | **3.3 s / 5.1 s** |
+| One attribute change after load | 81–139 ms | **0–7 ms** |
+| PDP colour taps, INP | 72 / 32 ms | 56 / 48 ms |
+| Burger tap, own processing (interleaved loads, 8 taps each) | median 45 ms | median 39 ms |
+
+- The lab numbers are large because they include every app's start-up at 4× CPU. The drop is what counts.
+- The 19 whole-page re-styles left are first paint, fonts and apps writing on `<html>`/`<body>`.
+- Same everywhere: `html`/`body` height and overflow (phone: page height/visible; desktop: 900 px/hidden), the `.page-wrapper` scroll, menu open/close, colour switch.
+- Real shoppers should feel it where the main thread is busy: the collection-card taps and cookie-banner taps above wait 140–165 ms for other work. Check Noibu one week after it ships.
 
 ## How it was checked
 
@@ -145,9 +236,9 @@ Longest single tasks on mobile home: Rebuy `global.js` 901 ms and 487 ms, `spy-s
 | T11 | **Colour-swatch tap holds the screen** | 3,365 slow visits, processing 224 ms. The pick is usually fetched on hover, so on the tap the whole product swap (parse + morph of every section + Yotpo refresh) runs inside the tap, before the screen can update | `assets/spy-colourway-switch.js:125` `switchTo()`: move the new outline on screen first (wait one frame), then swap. Run Yotpo's `refreshWidgets()` (line 165) one frame after the swap. No visual change | Desktop PDP INP from 312 ms toward "good". The swap takes as long as before, but the tap answers at once | S |
 | T12 | **"More results" tap holds the screen** | 544 slow visits, processing 220 ms. The next page is prefetched, so parsing it and adding its cards runs inside the tap | `assets/paginated-list.js:403` `loadMore()`: let the busy state paint first (wait one frame), then add the cards. The button already dims while busy | INP of that tap from ~360 ms to near "good" | S |
 | T13 | **`/search` jumps** | CLS p75 0.70 phone / 0.63 desktop. The results box holds only a small spinner, so the footer sits on screen until Rebuy mounts its results and pushes it down | `sections/search-header.liquid:141` `#rebuy-search-result-container`: add `min-h-screen` (Tailwind) so the footer starts below the screen | Search CLS from 0.7 to near 0 | S |
-| T14 | **Phone home hero downloads twice** | Lab: `…Mobile-800x1200-H1.jpg` fetched as `width=800` and `width=1000` (80 KB each, same 800 px file), both High priority at the start. The preload in `<head>` comes before `<meta name="viewport">`, so Chrome picks its size for a 980 px page | `layout/theme.liquid:31`: render `spy-lcp-preload` after `meta-tags` (line 56). Wait until the other session's uncommitted edits in that file are committed | −80 KB at the most critical moment on phone home. Small LCP gain on slow networks | S |
-| T15 | **Forced layouts while the page builds** | `spy-slider.js`: 200 ms of forced layout in the lab (953 ms main thread on mobile home). The loop copies are built and measured in `connectedCallback` (`assets/spy-slider.js:115`, `setLoop` line 175, `snapOf` line 195). `spy-quick-view.js:20` `void root.offsetWidth`: 47 ms at load for a closed dialog | Slider: build the loop copies and measure in one animation frame, or when the rail comes near the screen. Quick View: drop the reflow at load (same as T5 in the drawer) | Up to ~1 s less main-thread time on mobile home (simulated) | S–M |
-| T16 | **Burger menu opens slowly** | 400 slow visits, processing ~175 ms. Opening adds a class on `<html>`, which slides the whole page and locks scrolling (full page re-layout), and `focusFirst()` (`blocks/spy-mega-menu.liquid:318`) reads the layout of every menu link inside the tap | Needs a trace before choosing a fix. Moving the focus to the next frame alone would not cut INP | To be measured | M |
+| T14 (done 21 Dec, pushed 24 Dec) | **Phone home hero downloads twice** | Lab: `…Mobile-800x1200-H1.jpg` fetched as `width=800` and `width=1000` (80 KB each, same 800 px file), both High priority at the start. The preload in `<head>` comes before `<meta name="viewport">`, so Chrome picks its size for a 980 px page | `layout/theme.liquid:31`: render `spy-lcp-preload` after `meta-tags` (line 56). Wait until the other session's uncommitted edits in that file are committed | −80 KB at the most critical moment on phone home. Small LCP gain on slow networks | S |
+| T15 (done 21 Dec, pushed 24 Dec) | **Forced layouts while the page builds** | `spy-slider.js`: 200 ms of forced layout in the lab (953 ms main thread on mobile home). The loop copies are built and measured in `connectedCallback` (`assets/spy-slider.js:115`, `setLoop` line 175, `snapOf` line 195). `spy-quick-view.js:20` `void root.offsetWidth`: 47 ms at load for a closed dialog | Slider: build the loop copies and measure in one animation frame, or when the rail comes near the screen. Quick View: drop the reflow at load (same as T5 in the drawer) | Up to ~1 s less main-thread time on mobile home (simulated) | S–M |
+| T16 (done 22 Dec, pushed 24 Dec) | **Burger menu opens slowly** | 400 slow visits, processing ~175 ms. Opening adds a class on `<html>`, which slides the whole page and locks scrolling (full page re-layout), and `focusFirst()` (`blocks/spy-mega-menu.liquid:318`) reads the layout of every menu link inside the tap | Needs a trace before choosing a fix. Moving the focus to the next frame alone would not cut INP | To be measured | M |
 
 ### A. Apps and admin settings (Goran / Sylvain decide; no theme code)
 
@@ -163,11 +254,14 @@ The busy main thread from apps is also why collection-card taps and cookie-banne
 ### Still open from 4 Nov
 
 - **T7** (render-blocking CSS split) and **T8** (Vimeo after load).
+  - 21 Dec: T7 is done and checked on live pages (pushed to `main` 24 Dec). See "Theme fix 2, retry (21 Dec)" in `audit/performance-test-2026-11-04.md`.
+  - T8 is done the same way (pushed 24 Dec): the video waits for the page to load only where a thumbnail is set. The Crosspoint hero still needs its Desktop/Mobile thumbnails.
 - **B1** (style & layout): it is now the largest main-thread cost. A style-recalc trace (as on 4 Nov) should come before any CSS work.
+  - 22 Dec: traced and done (pushed to `main` 24 Dec). See "22 Dec: B1 made on `main`" above: style recalc during load −60 % on phones, −70 % on the desktop PDP.
 
 ## Next steps
 
-1. **T11–T13 are made on `main` and checked, not committed** (7 Dec). Next: Goran's commit order, then a live push per file with his go and a backup. T14 waits until the other session's `layout/theme.liquid` work is committed. T15 can follow if he wants it.
+1. **T11–T13 were pushed to `main` on 11 Dec; T7, T8, T14, T15, T16 and B1 on 24 Dec.** None is live yet. T16 needs T7; B1 does not. They go live with the next main → live copy, on Goran's go.
 2. **Re-test when the bot check lets this PC back in** (or from another network): run the prepared A/B checks for T11, T12 and T13 against live, then the full Lighthouse suite at a slower pace.
 3. **One week after the fixes ship**, check Noibu: swatch and "More results" slow-tap counts, PDP desktop INP, search CLS.
 
