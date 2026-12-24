@@ -146,6 +146,36 @@ After T16, the last open theme item was B1 ("style & layout is the largest main-
 - Same everywhere: `html`/`body` height and overflow (phone: page height/visible; desktop: 900 px/hidden), the `.page-wrapper` scroll, menu open/close, colour switch.
 - Real shoppers should feel it where the main thread is busy: the collection-card taps and cookie-banner taps above wait 140–165 ms for other work. Check Noibu one week after it ships.
 
+## 24 Dec: T17 made on `main` (pushed 24 Dec)
+
+A new speed run of `main` (home, collection and product on a phone, CPU 4×, one load each) showed one theme problem: a layout shift of 1.0 on all three pages (good is under 0.1).
+
+**Cause: Rebuy's closed cart flashes over the page.**
+- PERF-04 made our Rebuy styles (`spy-rebuy.css`) load after the first paint. It counted on Rebuy starting only after the window load event.
+- Rebuy's app embed can now start earlier and draw its closed cart before those styles are on. Most likely since about 30 Nov, when Pandectes stopped holding Rebuy back (A6).
+- Rebuy parks the closed cart just outside the screen. When our styles arrive, they pull it onto the screen and slide it out again, so an empty "Shopping Cart (0)" covers the phone for 0.2–0.4 s. On desktop it is the 375 px panel on the right.
+- The live store does the same (24 Dec, phone home: shift 1.0).
+- It depends on timing: 8 of 12 loads on this PC had the cart first. Most real visits do not see it: the p75 shift in the table below is 0–0.09.
+
+**Fix (1 rule in `src/tailwind.css`, which is always on before the first paint):** the closed cart and its carousels stay out of sight until Rebuy opens the cart. Three comments that still said "Rebuy only starts on window load" are corrected (`snippets/stylesheets.liquid`, `src/rebuy.css`, `assets/spy-cart-handoff.js`).
+
+**Checks** (spy-v2/main preview with all apps, `tailwind.css` swapped in the browser, 13 loads, no 403/429):
+
+| Layout shift from the cart | Before | After |
+|---|---|---|
+| Phone 390, our styles held back on purpose | 1.0 | **0** |
+| Tablet 768, same | 0.49 | **0** |
+| Desktop 1440, same | 0.26 | **0** |
+| Phone, CPU 4×, normal timing: home / collection / product (whole page) | 1.0 / 1.0 / 1.04 | **0.001 / 0 / 0** |
+
+- In the normal-timing runs after the fix, the product page had the slow case by itself (cart drawn 7 s before our styles). Home and collection did not.
+- The bag, the slide on closing, Add to cart and focus on the close button work the same with and without the rule. The open cart is pixel-identical at 390 and 1440.
+- Seen on the way, not from this change: with a slowed phone, Klaviyo's popup can take the keyboard focus from the open cart about 1 s after it opens.
+
+**Also checked, nothing to do:**
+- The page asks for `rebuy.js` twice (app embed + Shopify's old script loader). Rebuy's own guard stops the second start.
+- HTML size: 99 KB zipped on home, 118 KB on the collection, 115 KB on the product page. The backup cart drawer is 2.5 KB of that.
+
 ## How it was checked
 
 | | |
@@ -239,6 +269,7 @@ Longest single tasks on mobile home: Rebuy `global.js` 901 ms and 487 ms, `spy-s
 | T14 (done 21 Dec, pushed 24 Dec) | **Phone home hero downloads twice** | Lab: `…Mobile-800x1200-H1.jpg` fetched as `width=800` and `width=1000` (80 KB each, same 800 px file), both High priority at the start. The preload in `<head>` comes before `<meta name="viewport">`, so Chrome picks its size for a 980 px page | `layout/theme.liquid:31`: render `spy-lcp-preload` after `meta-tags` (line 56). Wait until the other session's uncommitted edits in that file are committed | −80 KB at the most critical moment on phone home. Small LCP gain on slow networks | S |
 | T15 (done 21 Dec, pushed 24 Dec) | **Forced layouts while the page builds** | `spy-slider.js`: 200 ms of forced layout in the lab (953 ms main thread on mobile home). The loop copies are built and measured in `connectedCallback` (`assets/spy-slider.js:115`, `setLoop` line 175, `snapOf` line 195). `spy-quick-view.js:20` `void root.offsetWidth`: 47 ms at load for a closed dialog | Slider: build the loop copies and measure in one animation frame, or when the rail comes near the screen. Quick View: drop the reflow at load (same as T5 in the drawer) | Up to ~1 s less main-thread time on mobile home (simulated) | S–M |
 | T16 (done 22 Dec, pushed 24 Dec) | **Burger menu opens slowly** | 400 slow visits, processing ~175 ms. Opening adds a class on `<html>`, which slides the whole page and locks scrolling (full page re-layout), and `focusFirst()` (`blocks/spy-mega-menu.liquid:318`) reads the layout of every menu link inside the tap | Needs a trace before choosing a fix. Moving the focus to the next frame alone would not cut INP | To be measured | M |
+| T17 (done and pushed 24 Dec) | **Closed cart flashes while the page loads** | Layout shift 1.0 on phones when Rebuy draws its cart before `spy-rebuy.css` is on; same on live | 1 rule in `src/tailwind.css` keeps the closed cart out of sight until Rebuy opens it | Cart shift 1.0 → 0 in the slow case | S |
 
 ### A. Apps and admin settings (Goran / Sylvain decide; no theme code)
 
@@ -261,9 +292,9 @@ The busy main thread from apps is also why collection-card taps and cookie-banne
 
 ## Next steps
 
-1. **T11–T13 were pushed to `main` on 11 Dec; T7, T8, T14, T15, T16 and B1 on 24 Dec.** None is live yet. T16 needs T7; B1 does not. They go live with the next main → live copy, on Goran's go.
+1. **T11–T13 were pushed to `main` on 11 Dec; T7, T8, T14, T15, T16, T17 and B1 on 24 Dec.** None is live yet. T16 needs T7; B1 and T17 do not. They go live with the next main → live copy, on Goran's go.
 2. **Re-test when the bot check lets this PC back in** (or from another network): run the prepared A/B checks for T11, T12 and T13 against live, then the full Lighthouse suite at a slower pace.
-3. **One week after the fixes ship**, check Noibu: swatch and "More results" slow-tap counts, PDP desktop INP, search CLS.
+3. **One week after the fixes ship**, the Noibu session checks: swatch and "More results" slow-tap counts, PDP desktop INP, search CLS.
 
 ## Raw data and scripts
 
