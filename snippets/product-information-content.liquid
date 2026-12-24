@@ -327,8 +327,6 @@
     }
   }
 
-  /* If the header is sticky, make product details content stick underneath the header */
-  body:has(#header-group #header-component[data-sticky-state='active']) .product-details.sticky-content--desktop {
-    --sticky-header-offset: var(--header-height);
-  }
+  /* SPY: Horizon's sticky-header offset is removed. There is no #header-component, and a
+     body:has() rule makes every small change on the page re-style the whole page (B1). */
 {% endstylesheet %}

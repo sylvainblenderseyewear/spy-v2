@@ -557,10 +557,8 @@
     --hero-height-offset: 0px;
   }
 
-  /* Being extra specific in the selector for performance reasons */
-  body:has(#header-group > .header-section > #header-component) .hero-wrapper:first-child {
-    --hero-height-offset: var(--header-group-height, 0);
-  }
+  /* SPY: Horizon's header offset is removed. There is no #header-component, and a body:has()
+     rule makes every small change on the page re-style the whole page (B1). */
 
   .hero {
     position: relative;

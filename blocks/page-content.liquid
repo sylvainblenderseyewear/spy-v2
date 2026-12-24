@@ -49,9 +49,8 @@
     echo 'max-[992px]:[&_p[style*=text-indent]]:indent-[-1.1em]! '
     echo 'max-[992px]:[&_h3]:ml-0! max-[992px]:[&_h3]:pl-[1.1em]! '
     echo 'max-[992px]:[&_h3]:indent-[-1.1em]! '
-    # Word marks its second level with a Courier "o" — flattening the indents
-    # would lose that, so step those rows back in one level
-    echo 'max-[992px]:[&_p:has(span[style*=Courier])]:pl-[2.6em]! '
+    # Word's Courier "o" rows used p:has(span[style*=Courier]). Dropped (B1): the copy has no
+    # inline styles now, and a style check inside :has() made every style change re-style the page.
     # Word pads each fake bullet with a 13-space run — drop it, keep one space
     echo 'max-[992px]:[&_span[style*=Symbol]>span]:text-[0px]! '
     echo 'max-[992px]:[&_span[style*=Symbol]]:mr-[0.45em] '
