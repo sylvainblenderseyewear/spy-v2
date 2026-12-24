@@ -210,48 +210,18 @@
   --button-text: #ffffff;
 }
 
-header-component .menu-list__link[href="/collections/sale"],
-header-component .menu-list__link[href*="/collections/sale"] {
-  color: var(--color-spy-orange-ui) !important;
+/* Kept from Horizon's stock header files when they were removed (T7).
+   Horizon's CSS and JS still read these header vars (drawers, sticky offsets).
+   Plain CSS on purpose: a utility would be !important and beat Horizon's own JS. */
+body {
+  --header-height: 60px;
+  --header-group-height: var(--header-height);
+  --transparent-header-offset-boolean: 0;
 }
 
-header-component[transparent] .menu-list__link[href="/collections/sale"],
-header-component[transparent] .menu-list__link[href*="/collections/sale"] {
-  color: var(--color-spy-orange-ui) !important;
-}
-
-header-component .menu-list__link[href="/blogs/journal"],
-header-component .menu-list__link[href*="/blogs/journal"] {
-  font-style: italic;
-  letter-spacing: 0.02em;
-}
-
-.header-actions__journal {
-  font-family: var(--font-heading--family);
-  font-weight: var(--font-heading--weight);
-  font-size: var(--menu-top-level-font-size-desktop, 1rem);
-  text-transform: uppercase;
-  font-style: italic;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  color: inherit;
-  margin-inline-end: calc(var(--spy-nav-gap, 36px) - 8px);
-  padding-inline: 4px;
-}
-
-/* Force header right-column icons to black */
-@media screen and (min-width: 750px) {
-  .header__column--right {
-    --color-foreground: 0 0 0;
-    --color-foreground-rgb: 0 0 0;
-    --color-account-icon: #000;
-    color: #000;
-  }
-  .header__column--right svg {
-    color: #000 !important;
-  }
+/* No native × inside search boxes (Rebuy's box too, so it can't be a class) */
+input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
 }
 
 /* ── Responsive overrides ── */
@@ -292,61 +262,6 @@ header-component .menu-list__link[href*="/blogs/journal"] {
 @media screen and (min-width: 750px) and (max-width: 989px) {
   .main-collection .product-grid {
     --columns: 3;
-  }
-}
-
-/* ── Header — spread nav items end-to-end ── */
-@media screen and (min-width: 750px) {
-  .header .header__columns {
-    --header-left:   max-content !important;
-    --header-center: 1fr         !important;
-    --header-right:  max-content !important;
-    grid-gap: 24px;
-  }
-
-  .header .header__column--center header-menu {
-    flex: 1 1 0;
-    min-width: 0;
-    width: 100%;
-  }
-
-  .header .header__column--center header-menu .header-menu__inner {
-    width: 100%;
-    display: flex;
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .header .header__column--center header-menu nav.menu-list {
-    flex: 1 1 0 !important;
-    min-width: 0 !important;
-  }
-
-  .header .header__column--center .overflow-menu {
-    flex: 1 1 0 !important;
-    min-width: 0 !important;
-    width: 100% !important;
-  }
-
-  .header .header__column--center .overflow-menu::part(list) {
-    justify-content: center !important;
-    gap: var(--spy-nav-gap, 36px) !important;
-    width: 100% !important;
-  }
-
-  /* Remove Journal from the centered desktop nav — it renders in the right column instead */
-  .header .header-menu .menu-list__list-item:has(.menu-list__link[href*="/blogs/journal"]) {
-    display: none !important;
-  }
-
-  .header .header__column--right {
-    gap: 8px;
-  }
-
-  /* Cancel Horizon's negative pull, then give all icons — search, locator, account, cart — the same 8px gap */
-  .header .header__column--right header-actions {
-    margin-inline-start: 0 !important;
-    gap: 8px;
   }
 }
 

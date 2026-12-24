@@ -66,23 +66,38 @@
     {% endif %}
 
     {% if block.settings.show_account and shop.customer_accounts_enabled %}
-      <div class="account-button color-custom-popover hidden min-[1200px]:flex items-center justify-center w-9 h-11 text-spy-ink hover:text-spy-orange-ui transition-colors">
+      {%- comment %} The popover scheme gives the account sheet its colours; bg-transparent stops it painting this box {% endcomment -%}
+      <div class="account-button color-custom-popover bg-transparent hidden min-[1200px]:flex items-center justify-center w-9 h-11 text-spy-ink hover:text-spy-orange-ui transition-colors">
+        {%- comment %} The --shopify-account-* vars give Shopify's sheet our fonts, colours and radii. It opens at the very top, as before {% endcomment -%}
         <shopify-account
           menu="{{ block.settings.customer_account_menu }}"
-          class="flex items-center justify-center [&:not(:defined)]:min-w-0 [&:not(:defined)]:h-auto [&::part(signed-out-avatar)]:p-0 [&::part(signed-out-avatar)]:min-w-0 [&::part(signed-out-avatar)]:min-h-0"
+          class="
+            flex items-center justify-center [&:not(:defined)]:min-w-0 [&:not(:defined)]:h-auto [&:not(:defined)]:leading-[normal]
+            [&::part(signed-out-avatar)]:p-0 [&::part(signed-out-avatar)]:min-w-0 [&::part(signed-out-avatar)]:min-h-0
+            [--shopify-account-font-heading:var(--font-heading--family)] [--shopify-account-font-heading-weight:var(--font-heading--weight)]
+            [--shopify-account-font-body:var(--font-body--family)] [--shopify-account-font-body-weight:var(--font-body--weight)]
+            [--shopify-account-radius-base:var(--style-border-radius-popover)]
+            [--shopify-account-radius-button:var(--style-border-radius-buttons-primary)]
+            [--shopify-account-radius-button-small:var(--style-border-radius-buttons-primary)]
+            [--shopify-account-radius-input:var(--style-border-radius-buttons-primary)]
+            [--shopify-account-color-background:var(--color-background)] [--shopify-account-color-text:var(--color-foreground)]
+            [--shopify-account-color-accent:var(--color-primary-button-background)]
+            [--shopify-account-color-accent-text:var(--color-primary-button-text)]
+            [--shopify-account-dialog-position-top:0px]
+          "
         >
           {% if customer %}
-            <div class="account-button__fallback"></div>
+            <div class="account-button__fallback size-[28px] rounded-full bg-[var(--shopify-account-color-accent)]"></div>
           {% else %}
             <span slot="signed-out-avatar" class="block w-[18px] h-[18px]">{{- 'spy-fa-user.svg' | inline_asset_content -}}</span>
           {% endif %}
         </shopify-account>
         <script>
           (() => {
-            // Phones never show this icon, but a live <shopify-account> pulls Shopify's whole
-            // sign-in stack (~90 requests). Take it out below 992px, put it back if the screen grows.
+            // The icon only shows from 1200px (min-[1200px]:flex above), but a live <shopify-account>
+            // pulls Shopify's whole sign-in stack (~90 requests). Take it out below that, put it back if the screen grows.
             const el = document.currentScript.parentElement.querySelector('shopify-account');
-            const wide = window.matchMedia('(min-width: 992px)');
+            const wide = window.matchMedia('(min-width: 1200px)');
             if (!el || wide.matches || window.Shopify?.designMode) return;
             const spot = document.createComment('shopify-account');
             el.replaceWith(spot);
