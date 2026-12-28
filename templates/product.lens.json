@@ -294,9 +294,7 @@
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
-                "padding-inline-end": 0,
-                "show_quantity": true,
-                "max_quantity": 10
+                "padding-inline-end": 0
               },
               "blocks": {
                 "quantity": {
@@ -370,6 +368,14 @@
                 "heading": "Technical Information"
               }
             },
+            "spy_swatches_A1": {
+              "type": "spy-swatches",
+              "name": "Color Preview",
+              "settings": {
+                "display": "pdp"
+              },
+              "blocks": {}
+            },
             "spy_frame_summary_A1": {
               "type": "spy-frame-summary",
               "name": "Frame Summary",
@@ -386,19 +392,12 @@
                 "open_default": false
               },
               "blocks": {}
-            },
-            "spy_sticky_atc_A1": {
-              "type": "spy-sticky-atc",
-              "name": "Sticky Add to Cart",
-              "settings": {
-                "label": "Add to Cart"
-              },
-              "blocks": {}
             }
           },
           "block_order": [
             "group_icgrde",
             "divider_VJhene",
+            "spy_swatches_A1",
             "spy_frame_summary_A1",
             "variant_picker_R3rGDr",
             "spy_lens_info_A1",
@@ -406,8 +405,7 @@
             "buy_buttons_eYQEYi",
             "spy_trust_badges_A1",
             "spy_description_A1",
-            "spy_spec_table_A1",
-            "spy_sticky_atc_A1"
+            "spy_spec_table_A1"
           ]
         }
       },
