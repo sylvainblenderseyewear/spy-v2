@@ -93,7 +93,8 @@
   # No group at all when only menu labels are left
   assign linked_count = 0
   for link in list_links
-    if link.url != '#' and link.url != blank
+    assign bare_url = link.url | remove_first: routes.root_url | remove: '/'
+    if bare_url != '#' and link.url != blank
       assign linked_count = linked_count | plus: 1
     endif
   endfor
@@ -124,8 +125,9 @@
     <ul class="m-0 list-none p-0">
       {% for link in list_links %}
         {% liquid
-          # A menu label ("#") has no page to open
-          if link.url == '#' or link.url == blank
+          # A menu label has no page to open: "#", or "/en-ca#" on a market with its own folder
+          assign bare_url = link.url | remove_first: routes.root_url | remove: '/'
+          if bare_url == '#' or link.url == blank
             continue
           endif
 

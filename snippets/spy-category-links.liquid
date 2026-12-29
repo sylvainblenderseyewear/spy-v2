@@ -69,6 +69,15 @@
     endfor
   endunless
 
+  # A menu label has no page to open, so it gets no button. Its link is "#", or "/en-ca#"
+  # on a market with its own folder
+  assign linked_count = 0
+  for link in row
+    assign bare_url = link.url | remove_first: routes.root_url | remove: '/'
+    if bare_url != '#' and link.url != blank
+      assign linked_count = linked_count | plus: 1
+    endif
+  endfor
 -%}
 
 {%- comment -%}
@@ -80,10 +89,14 @@
   are inline-flex, and their 3px margins are the gap. The loop trims its own
   whitespace, so those margins are the only spacing between buttons.
 {%- endcomment -%}
-{%- if found and row.size > 1 -%}
+{%- if found and linked_count > 1 -%}
   <nav class="spy-category-links" aria-label="{{ 'breadcrumbs.collections' | t }}">
     <div class="w-full pt-12 text-center">
       {%- for link in row -%}
+        {%- assign bare_url = link.url | remove_first: routes.root_url | remove: '/' -%}
+        {%- if bare_url == '#' or link.url == blank -%}
+          {%- continue -%}
+        {%- endif -%}
         <a href="{{ link.url }}" class="mx-[3px] my-[3px] inline-flex items-center whitespace-nowrap border border-solid border-spy-orange-ui bg-white px-3 py-2 align-middle text-[12px] font-normal uppercase leading-[1.4] tracking-normal text-spy-orange-ui no-underline transition-colors hover:bg-spy-orange-ui hover:text-white"{% if link.current %} aria-current="page"{% endif %}>
           {{- link.title -}}
         </a>
