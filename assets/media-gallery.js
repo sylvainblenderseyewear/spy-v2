@@ -16,6 +16,9 @@ export class MediaGallery extends Component {
   connectedCallback() {
     super.connectedCallback();
 
+    // SPY: a colour switch can move the gallery in the page. The old controller is spent then,
+    // and the photos would miss every size picked after it.
+    this.#controller = new AbortController();
     const { signal } = this.#controller;
     const target = this.closest('.shopify-section, dialog');
 

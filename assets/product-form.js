@@ -223,7 +223,8 @@ class ProductFormComponent extends Component {
     // and the form would miss every size picked after it.
     this.#abortController = new AbortController();
     const { signal } = this.#abortController;
-    const target = this.closest('.shopify-section, dialog, product-card');
+    // SPY: the Quick View dialog is not a <dialog>, and it leaves its section
+    const target = this.closest('.shopify-section, dialog, product-card, [data-spy-qv-body]');
     target?.addEventListener(StandardEvents.productSelect, this.#onProductSelect, { signal });
     target?.addEventListener('spy:product:switching', this.#onColourSwitch, { signal });
 
@@ -752,6 +753,24 @@ class ProductFormComponent extends Component {
     this.#addQueued();
   };
 
+  /** SPY: a size or lens didn't load, and the picker went back to the one before */
+  #showOptionError() {
+    const { addToCartTextError } = this.refs;
+    const text = this.dataset.optionError;
+    if (!addToCartTextError || !text) return;
+
+    const textNode = addToCartTextError.childNodes[2] ?? addToCartTextError.appendChild(document.createTextNode(''));
+    textNode.textContent = text;
+    addToCartTextError.classList.remove('hidden');
+    this.#setLiveRegionText(text);
+
+    if (this.#timeout) clearTimeout(this.#timeout);
+    this.#timeout = setTimeout(() => {
+      addToCartTextError.classList.add('hidden');
+      this.#clearLiveRegionText();
+    }, ERROR_MESSAGE_DISPLAY_DURATION);
+  }
+
   /**
    * Updates the quantity label with the current cart quantity
    * @param {number} cartQty - The quantity in cart
@@ -813,11 +832,16 @@ class ProductFormComponent extends Component {
     /** @type {LoadingPick} */
     const pick = { variantId: this.#getTappedVariantId(event) };
     this.#optionPick = pick;
+    this.refs.addToCartTextError?.classList.add('hidden');
 
     try {
       // SPY: the picker already logs a failed or aborted fetch. Throwing it again here
-      // only made an unhandled error (Noibu #68, #129), so a failed pick just stops.
-      const { detail } = await event.promise.catch(() => ({ detail: null }));
+      // only made an unhandled error (Noibu #68, #129), so a failed pick just stops and
+      // tells the shopper. An AbortError only means a newer pick took over.
+      const { detail } = await event.promise.catch((error) => {
+        if (error?.name !== 'AbortError') this.#showOptionError();
+        return { detail: null };
+      });
       if (!detail?.html) return;
 
       const { html, newProduct, productId, resource } = detail;

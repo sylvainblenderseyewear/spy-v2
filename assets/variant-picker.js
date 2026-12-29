@@ -10,8 +10,8 @@ import { ProductSelectEvent } from '@shopify/events';
  * @property {HTMLElement} [overflowList] - The overflow list element.
  */
 
-// SPY: the newest pick on the product page writes the address. Shared, as a page has one address.
-/** @type {object | undefined} */
+// SPY: the address of the newest pick on the product page. Shared, as a page has one address.
+/** @type {URL | undefined} */
 let addressWrite;
 
 /**
@@ -29,6 +29,15 @@ export default class VariantPicker extends Component {
    * @type {ReturnType<typeof ProductSelectEvent.createPromise> | undefined}
    */
   #latestPick;
+
+  /**
+   * SPY: the picks the page really shows, and its address. A pick that fails goes back to them.
+   * @type {string[]}
+   */
+  #shownOptions = [];
+
+  /** @type {string | undefined} */
+  #shownAddress;
 
   /** @type {number[][]} */
   #checkedIndices = [];
@@ -52,14 +61,64 @@ export default class VariantPicker extends Component {
       }
     });
 
-    this.addEventListener('change', this.variantChanged.bind(this));
+    this.addEventListener('change', this.#onChange);
     this.#resizeObserver.observe(this);
+    this.#rememberShown();
+    document.addEventListener('spy:product:switched', this.#onColourSwitched);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.#resizeObserver.disconnect();
+    document.removeEventListener('spy:product:switched', this.#onColourSwitched);
   }
+
+  /**
+   * SPY: one handler for good. A colour switch can move the picker in the page, and with
+   * `.bind(this)` each move added one more, so one tap sent two requests.
+   * @param {Event} event
+   */
+  #onChange = (event) => this.variantChanged(event);
+
+  #rememberShown() {
+    this.#shownOptions = this.selectedOptionsValues;
+    this.#shownAddress = undefined;
+  }
+
+  /** SPY: the pick didn't load. Without this the page shows M while Add to cart sends S. */
+  #goBack() {
+    this.#pendingRequestUrl = undefined;
+    if (this.dataset.templateProductMatch !== 'true') return;
+
+    for (const id of this.#shownOptions) this.updateSelectedOption(id);
+    addressWrite = undefined;
+    if (this.#shownAddress) history.replaceState({}, '', this.#shownAddress);
+    this.#shownAddress = undefined;
+  }
+
+  /**
+   * SPY: after two quick picks in two rows (size, then lens) each tap wrote only half of the
+   * pair. The answer knows the real variant, or none when that pair doesn't exist.
+   * @param {number | undefined} variantId
+   */
+  #correctAddress(variantId) {
+    if (!this.#shownAddress || !addressWrite) return;
+
+    if (variantId) addressWrite.searchParams.set('variant', String(variantId));
+    else addressWrite.searchParams.delete('variant');
+    if (addressWrite.href !== window.location.href) history.replaceState({}, '', addressWrite);
+  }
+
+  /** SPY: the page moved to another colour (spy-colourway-switch.js), so a late answer for the old one is out */
+  #onColourSwitched = () => {
+    if (this.dataset.templateProductMatch !== 'true') return;
+
+    this.#latestPick?.reject(new DOMException('The colour changed.', 'AbortError'));
+    this.#latestPick = undefined;
+    this.#pendingRequestUrl = undefined;
+    addressWrite = undefined;
+    this.#rememberShown();
+  };
 
   /**
    * Handles the variant change event.
@@ -116,7 +175,8 @@ export default class VariantPicker extends Component {
     // SPY: compare when writing, not at tap time. Fast taps (S, M, S) could skip the last
     // write and leave M in the address while S was picked.
     if (isOnProductPage) {
-      const write = (addressWrite = {});
+      this.#shownAddress ??= window.location.href;
+      const write = (addressWrite = url);
       yieldToMainThread().then(() => {
         if (write !== addressWrite || url.href === window.location.href) return;
         history.replaceState({}, '', url.toString());
@@ -342,7 +402,12 @@ export default class VariantPicker extends Component {
     );
 
     fetch(requestUrl)
-      .then((response) => response.text())
+      .then((response) => {
+        // SPY: a busy store (429) sends no product, and that turned Add to cart off. A 404
+        // is different: the product is gone.
+        if (!response.ok && response.status !== 404) throw new Error(`Variant request failed: ${response.status}`);
+        return response.text();
+      })
       .then((responseText) => {
         if (!isLatest()) return;
         this.#pendingRequestUrl = undefined;
@@ -386,6 +451,8 @@ export default class VariantPicker extends Component {
             }
           }
         }
+        this.#correctAddress(JSON.parse(textContent)?.id);
+        this.#rememberShown();
 
         // Resolve the ProductSelectEvent promise with all data needed by listeners
         if (this.selectedOptionId) {
@@ -428,6 +495,7 @@ export default class VariantPicker extends Component {
       .catch((error) => {
         if (!isLatest()) return;
         deferredEventPromise.reject(error);
+        this.#goBack();
         if (error.name === 'AbortError') {
           console.warn('Fetch aborted by user');
         } else {

@@ -32,6 +32,21 @@
   const message = (text) =>
     `<p class="py-12 text-center text-[14px] text-[color:var(--color-spy-text-2)]">${text}</p>`;
 
+  /* ── add to cart during a pick ───────────────────────────────────────── */
+
+  // Add to cart waits for a pick that is still loading, or the colour or size before it
+  // would go in the cart (product-form.js, same as on the PDP). `land` sends the held adds,
+  // so call it while their form is still in the dialog.
+  let land = () => {};
+  const startPick = (from, variantId) => {
+    const pick = { variantId };
+    const landed = new Promise((resolve) => {
+      land = resolve;
+    });
+    from.dispatchEvent(new CustomEvent('spy:product:switching', { bubbles: true, detail: { pick, landed } }));
+    return { pick, landed };
+  };
+
   /* ── colourways ──────────────────────────────────────────────────────── */
 
   // Staging keeps one product per frame with lenses as variants, so a swatch points at
@@ -52,7 +67,8 @@
         current?.removeAttribute('aria-current');
         link.setAttribute('aria-current', 'true');
         row?.setAttribute('aria-busy', 'true');
-        load(handle, url.searchParams.get('variant') || undefined, { swatch: link });
+        const variantId = url.searchParams.get('variant') || undefined;
+        load(handle, variantId, { swatch: link, ...startPick(link, variantId) });
       });
     });
   };
@@ -103,7 +119,12 @@
         variants.find((v) => hasValue(v) && v.available) ||
         variants.find(hasValue);
 
-      if (variant) load(handle, variant.id, { option: input.dataset.spyQvOption, value: input.value });
+      if (!variant) return;
+      load(handle, variant.id, {
+        option: input.dataset.spyQvOption,
+        value: input.value,
+        ...startPick(input, variant.id),
+      });
     });
   };
 
@@ -166,9 +187,11 @@
     // A pick keeps the shown product's link until the new one is in
     if (!picked) pdpLink?.setAttribute('href', pdpUrl);
 
-    const render = (html) => {
+    const render = async (html) => {
       // A slower, older request must not overwrite a newer pick
       if (id !== loadId) return;
+      land();
+      await picked?.landed;
       pdpLink?.setAttribute('href', pdpUrl);
       body.innerHTML = html;
       runScripts();
@@ -205,16 +228,22 @@
         // Off sale: a 404, or a 200 with an empty product. No product at all: same message.
         if (!section || !product.dataset.productId) {
           if (id !== loadId) return;
-          if (picked?.swatch) keepShown(picked.swatch);
-          else body.innerHTML = message('Could not load this product.');
+          if (picked?.swatch) {
+            // Nothing to add then
+            picked.pick.variantId = null;
+            land();
+            keepShown(picked.swatch);
+          } else body.innerHTML = message('Could not load this product.');
           return;
         }
         sectionId ||= section.id.replace(/^shopify-section-/, '');
         cache.set(key, section.innerHTML);
-        render(section.innerHTML);
+        return render(section.innerHTML);
       })
-      .catch(() => {
+      .catch(async () => {
         if (id !== loadId) return;
+        land();
+        await picked?.landed;
         body.innerHTML = message(
           `Could not load this product. <a class="text-[color:var(--color-spy-orange-ui)] underline" href="/products/${handle}">View full details</a>`
         );
@@ -253,6 +282,7 @@
 
   const close = ({ afterAdd = false } = {}) => {
     if (!('open' in root.dataset)) return;
+    land();
     delete root.dataset.open;
     syncPageInert();
     layer?.setAttribute('aria-hidden', 'true');

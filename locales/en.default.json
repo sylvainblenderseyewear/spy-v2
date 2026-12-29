@@ -399,6 +399,7 @@
       "added_to_cart": "Added to cart",
       "add_to_cart_error": "Error adding to cart",
       "quantity_error_max": "This item has a maximum of {{ maximum }}",
+      "option_error": "This option could not be loaded. Please try again.",
       "sold_out": "Unavailable",
       "unavailable": "Unavailable",
       "quantity": "Quantity",

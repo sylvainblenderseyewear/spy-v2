@@ -269,16 +269,22 @@ async function switchTo(link) {
       keepShown(now && new URL(now.href).pathname === url.pathname ? now : link);
       return;
     }
-    if (horizonPick) {
-      await Promise.race([horizonPick, new Promise((resolve) => setTimeout(resolve, 4000))]);
-      // Its listeners update price, gallery and form on the same promise; let them finish
-      await new Promise((resolve) => requestAnimationFrame(resolve));
-      if (ticket !== latest) return;
-    }
-    // A size pick that lands after the tap redraws the row, with links for the new size.
-    // Take the pick's new link, or the colour would open on the size picked before
-    const fresh = rowLinks()[index];
-    if (fresh && new URL(fresh.href).pathname === url.pathname && targetOf(fresh) !== target) {
+    // Any size tapped while we wait has to land too, but the colour never waits longer than
+    // 4 seconds in total. After the swap the picker drops an answer that is still on its way
+    const giveUp = Date.now() + 4000;
+    for (;;) {
+      const left = giveUp - Date.now();
+      if (horizonPick && left > 0) {
+        await Promise.race([horizonPick, new Promise((resolve) => setTimeout(resolve, left))]);
+        // Its listeners update price, gallery and form on the same promise; let them finish
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        if (ticket !== latest) return;
+        continue;
+      }
+      // A size pick that lands after the tap redraws the row, with links for the new size.
+      // Take the pick's new link, or the colour would open on the size picked before
+      const fresh = rowLinks()[index];
+      if (!fresh || new URL(fresh.href).pathname !== url.pathname || targetOf(fresh) === target) break;
       target = targetOf(fresh);
       pick.variantId = variantOf(target);
       showPick(fresh);
