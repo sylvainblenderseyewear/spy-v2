@@ -211,7 +211,7 @@ status and events), live page checks in the built-in browser (live theme 1907382
   `push/`, the tests and a README with the push command). Pushing needs your "go live" and a fresh Shopify CLI login.
 - **Early check, 1:45 PM PT:** none of the issues from these 5 files was seen after the push. #785 (Dec 21, 4:19
   AM PT, Stargazer helmet, Mac Chrome) is one more fast size-tap log from the old file, before the push.
-- **Address-bar lag: fixed, committed and pushed Dec 22 as `5394366` (9:09 AM PT), on spy-v2/main, NOT live.** In
+- **Address-bar lag: fixed, committed and pushed Dec 22 as `5394366` (9:09 AM PT); live since Dec 24, see section 8.** In
   `assets/variant-picker.js`, only the newest pick on the product page writes the address, and it compares when it
   writes. The forced race (`url-race.cjs`) now ends on the last tap; live's own file still ends one tap behind. The
   size-tap test passes 29/29 on live (1440, 390) and on the spy-v2/main preview (1440, 768).
@@ -220,3 +220,59 @@ status and events), live page checks in the built-in browser (live theme 1907382
     and 1440, live's own file lags (control), size taps 29/29 at 1440 and 390.
   - After the push: spy-v2/main has the commit's file (checksum `33144e24…`); its own served file passes both tests
     (no lag at 390, 29/29 at 1440). Live is unchanged (`e47fc872…` = `9b8b2fd`), so this one file can go live as it is.
+
+## 8. Dec 24 (8:10 AM PT): do the live fixes hold?
+
+- **Yes, so far.** Since the Dec 21 release (1:12 PM PT) there is no new hit on #655, #657, #675, #676, #646, #647,
+  #723 or #785. They were rare before (one every few days), so three quiet days are a good sign, not proof. The
+  tests on live passed on Dec 21.
+- **Older fixes:** #17, #26, #114, #149, #129, #211, #386, #387, #378 and #644 are quiet since Dec 9 or earlier.
+- **Refused cart calls, small:** #75 (400 on `/cart/change.js`) came back on Dec 17: 6 visitors in 8 days. #194 (422
+  on `/cart/update.js`) was last seen Dec 20. Earlier ones came from Rebuy's cart +/−. These were not traced again.
+- **New entries #786–#829 (44): none needs a fix.** Mostly apps, trackers and browser extensions.
+  - Three are requests from our own files that lost the connection: #809 (colour preload), #821 (free gift) and #822
+    (recommendations), 2 visitors. The code handles all three quietly.
+  - "The buyer journey is completed" and "The buyer is using an accelerated wallet" (#793, #794, #799–#802, #805,
+    #812) are Shopify checkout's own messages. All 8 visits with the wallet message finished their order.
+- **Noibu records fewer visits since Dec 21, 6–7 PM PT.** The reason is not proven.
+  - Noibu, UTC days Dec 21, 22, 23: 6,584, 3,567, 2,445. Shopify, PT days: 3,102, 3,051, 2,828. So shoppers did not
+    leave.
+  - Mostly very short visits are missing: under 2 seconds went 3,042, 869, 228. Visits with a product view: 1,362,
+    1,310, 1,223.
+  - It started 5 hours after our release, and no live theme file changed at that hour. Do not compare Noibu's daily
+    counts from before and after that evening.
+- **404 product pages (#157): 94 visitors in 7 days, 7–18 a day.** Still the one that hurts shoppers.
+  - Visits this week by campaign: Facebook "POA | Catalogue+ - All Products - US - 2" 15, Facebook "POA | Lookalikes /
+    Winning Creatives - US - 2" 6, Google `sag_organic` 11, no campaign tag 32.
+  - 10 visits since the release started on another page of the site. Their way to the dead page: Facebook ad 2,
+    ChatGPT 2, AvantLink 1, a plain product address 4 (origin unknown), and 1 from `/collections/happy-gaming` (not
+    proven: our cards only list published products).
+  - Products tagged `auto-oos-draft` and in Draft: 317 (336 on Dec 15). Active: 538.
+  - Cyrus Matte Black "Murdered Out" was set to Draft by hand on Dec 21, 10:54 AM PT (0 in stock). A Facebook ad still
+    links to it.
+- **1:50 PM PT, since this check:** still quiet. 56 issues were seen since 8 AM PT and none names a theme file. The 8
+  fixed ones were all last seen before the Dec 21 release.
+  - Two new entries, neither ours: #830 (Shopify checkout's own message) and #831 (the tracking page's Wonderment
+    request failed once, on Android).
+  - #194 (422 on `/cart/update.js`) was seen twice today. **Not our code.** The only theme file that calls that address is
+    `assets/spy-free-gift-guard.js`, and it reads `/cart.js` first and runs only on /cart, in Rebuy cart previews or after
+    a theme cart change. None of the 8 refused calls in 5 visits (Dec 18–24) fits that, so an app sends them. For
+    one later visit it is proven to be Rebuy (see Dec 29 below). Today: 7:19 AM PT an iPhone with an empty cart on the
+    tracking page; 11:21 AM PT was no shopper but someone previewing Rebuy carts 41337, 37798 and 38089.
+- **Address-bar fix (`5394366`): LIVE since 3:08 PM PT**, on your "go live". One file, `assets/variant-picker.js`.
+  - Live's file was unchanged right before the push. Its checksum is now `33144e24…`, the same as the commit.
+  - On live's own file: no lag at 1440 and 390 (minutes earlier the old file still lagged), size taps 29/29 at both.
+  - Noibu at 3:13 PM PT: nothing new, but that is too early to judge. It never logged the lag itself, so look for new
+    errors from this file.
+  - Rollback: `C:\Users\Administrator\spy-live-backups\2026-12-24-address-bar\` (README has the command).
+- **Dec 29, 7:50 AM PT: the live fixes still hold.** None of the 8 fixed issues came back since Dec 21, and no new error
+  comes from `assets/variant-picker.js`. Live still has the same file (`33144e24…`).
+  - 32 new entries (#832–#863), 25 of them seen only once. Nearly all come from Rebuy, Google, Brand Agents, Shopify or
+    browser extensions.
+  - Ours: #841, #843 and #850 are colour-switch requests that lost the connection. The code handles that quietly (like
+    #809).
+  - Not traced, seen once each: #837 (403 from an app's address) and #854 (Shopify's consent script). Neither names a
+    theme file.
+  - **#194: proven for one visit, Rebuy sends it.** On an iPhone on Dec 27 Shopify refused a cart update (422), and 1 ms
+    later Rebuy's own script threw "updates parameter is invalid." (#833, new). The next update went through. This is one
+    for Rebuy support, not for the theme.
